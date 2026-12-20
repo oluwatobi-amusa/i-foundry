@@ -8,9 +8,10 @@ import { PENDING_EMAIL_KEY } from "@/components/join-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { signInInnovator } from "@/lib/innovators.functions";
+import { seoHead } from "@/seo.config";
 
 export const Route = createFileRoute("/sign-in")({
-  head: () => ({ meta: [{ title: "Sign in — Innovators Foundry" }] }),
+  head: () => seoHead("/sign-in"),
   component: SignInPage,
 });
 

@@ -1,7 +1,5 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
-  ArrowLeft,
-  ArrowRight,
   Check,
   CreditCard,
   Loader2,
@@ -668,7 +666,6 @@ function ApplicationPage() {
                   disabled={activeStage === 0}
                   className="rounded-lg"
                 >
-                  <ArrowLeft />
                   Back
                 </Button>
                 <Button type="button" onClick={goNext} disabled={isSaving} className="rounded-lg">
@@ -678,7 +675,6 @@ function ApplicationPage() {
                     : activeStage === 0
                       ? "Save and continue"
                       : "Save and continue"}
-                  <ArrowRight />
                 </Button>
               </div>
             </>

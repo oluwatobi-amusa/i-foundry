@@ -7,7 +7,7 @@ export function HeadingParticleReveals() {
 
   useLayoutEffect(() => {
     const root = anchor.current?.closest(".foundry-home");
-    if (!root || !("IntersectionObserver" in window)) return;
+    if (!root) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (motion.matches) return;
     const headings = [...root.querySelectorAll<HTMLElement>(":scope > section h2.section-heading")];
@@ -16,7 +16,6 @@ export function HeadingParticleReveals() {
     const played = new Set<HTMLElement>();
     const cancellations = new Set<() => void>();
     const loadingContent = root.closest(".site-loaded-content");
-    let observer: IntersectionObserver | undefined;
     let disposed = false;
     let stopped = false;
     let fontsReady = false;
@@ -32,7 +31,6 @@ export function HeadingParticleReveals() {
       stopped = true;
       settled = false;
       window.clearTimeout(idleTimer);
-      observer?.disconnect();
       cancellations.forEach((cancel) => cancel());
       headings.forEach((heading) => {
         heading.style.opacity = originals.get(heading) ?? "";
@@ -49,10 +47,7 @@ export function HeadingParticleReveals() {
         loadingContent?.getAttribute("aria-busy") === "true"
       )
         return;
-      const section = sections.find((candidate) => {
-        const rect = candidate.getBoundingClientRect();
-        return Math.abs(rect.top) <= 2 && Math.abs(rect.bottom - window.innerHeight) <= 2;
-      });
+      const section = sections.find((candidate) => candidate.classList.contains("is-active-section"));
       if (!section) return;
       settled = true;
       for (const heading of headings) {
@@ -60,8 +55,8 @@ export function HeadingParticleReveals() {
         if (
           !section.contains(heading) ||
           played.has(heading) ||
-          rect.bottom <= 0 ||
-          rect.top >= window.innerHeight
+          rect.bottom <= section.getBoundingClientRect().top ||
+          rect.top >= section.getBoundingClientRect().bottom
         )
           continue;
         played.add(heading);
@@ -81,14 +76,11 @@ export function HeadingParticleReveals() {
       if (
         disposed ||
         stopped ||
-        observer ||
         !fontsReady ||
         motion.matches ||
         loadingContent?.getAttribute("aria-busy") === "true"
       )
         return;
-      observer = new IntersectionObserver(schedule, { threshold: [0, 0.99, 1] });
-      sections.forEach((section) => observer!.observe(section));
       schedule();
     }
 
@@ -117,7 +109,15 @@ export function HeadingParticleReveals() {
     // Capture includes scroll events from each section's overflow area.
     document.addEventListener("scroll", schedule, { capture: true, passive: true });
     document.addEventListener("scrollend", schedule, { capture: true, passive: true });
-    root.addEventListener("landing-section-navigation", schedule);
+    function activate(event: Event) {
+      const id = (event as CustomEvent<{ id: string }>).detail?.id;
+      cancellations.forEach((cancel) => cancel());
+      cancellations.clear();
+      played.clear();
+      headings.forEach((heading) => { heading.style.opacity = "0"; });
+      if (sections.some((section) => section.id === id)) schedule();
+    }
+    root.addEventListener("landing-section-activate", activate);
     window.addEventListener("resize", schedule, { passive: true });
 
     return () => {
@@ -129,7 +129,7 @@ export function HeadingParticleReveals() {
       window.removeEventListener("beforeprint", finishAll);
       document.removeEventListener("scroll", schedule, true);
       document.removeEventListener("scrollend", schedule, true);
-      root.removeEventListener("landing-section-navigation", schedule);
+      root.removeEventListener("landing-section-activate", activate);
       window.removeEventListener("resize", schedule);
     };
   }, []);

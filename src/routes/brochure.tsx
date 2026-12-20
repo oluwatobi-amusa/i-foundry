@@ -1,24 +1,9 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Printer } from "lucide-react";
+import { Printer } from "lucide-react";
+import { seoHead } from "@/seo.config";
 
 export const Route = createFileRoute("/brochure")({
-  head: () => ({
-    meta: [
-      { title: "Programme Brochure — Innovators Foundry" },
-      {
-        name: "description",
-        content:
-          "Read the Innovators Foundry programme brochure: purpose, structure, outcomes, eligibility and ways to participate.",
-      },
-      { property: "og:title", content: "Programme Brochure — Innovators Foundry" },
-      {
-        property: "og:description",
-        content: "Everything you need to know about the Innovators Foundry experience.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => seoHead("/brochure"),
   component: BrochurePage,
 });
 
@@ -169,7 +154,7 @@ function BrochurePage() {
             <h2 className="mt-3 font-display text-3xl font-bold">Build your proof.</h2>
           </div>
           <Link to="/join" className="story-button mt-7 shrink-0 md:mt-0">
-            Join the Innovators <ArrowRight />
+            Join the Innovators
           </Link>
         </section>
       </div>

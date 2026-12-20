@@ -6,9 +6,10 @@ import { SectionLabel } from "@/components/home-story";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { registerMentor } from "@/lib/mentors.functions";
+import { seoHead } from "@/seo.config";
 
 export const Route = createFileRoute("/become-a-mentor-registration")({
-  head: () => ({ meta: [{ title: "Join the Guild of Mentors — Innovators Foundry" }] }),
+  head: () => seoHead("/become-a-mentor-registration"),
   component: MentorRegistrationPage,
 });
 

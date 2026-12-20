@@ -1,8 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 
 import mentorsImage from "@/assets/mentors.jpeg";
 import { SectionHeading } from "@/components/section-heading";
+import { seoHead } from "@/seo.config";
 import {
   Dialog,
   DialogContent,
@@ -11,16 +12,7 @@ import {
 } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/become-a-mentor")({
-  head: () => ({
-    meta: [
-      { title: "Become a Mentor or Partner — Innovators Foundry" },
-      {
-        name: "description",
-        content:
-          "Coach young innovators, share your expertise and partner with Innovators Foundry to shape Nigeria’s entrepreneurial future.",
-      },
-    ],
-  }),
+  head: () => seoHead("/become-a-mentor"),
   component: BecomeAMentorPage,
 });
 
@@ -82,7 +74,7 @@ function BecomeAMentorPage() {
 
           </p>
           <Link to="/become-a-mentor-registration" className="story-button mt-8">
-              Apply to Become a Mentor <ArrowRight />
+              Apply to Become a Mentor
           </Link>
           </div>
           <img
@@ -107,7 +99,7 @@ function BecomeAMentorPage() {
         </p>
         <EmptyApplicationDialog>
           <button className="story-button mt-8">
-            Click to partner with us <ArrowRight />
+            Click to partner with us
           </button>
         </EmptyApplicationDialog>
       </section>
@@ -193,7 +185,7 @@ function BecomeAMentorPage() {
           </p>
           <EmptyApplicationDialog>
             <button className="story-button mt-8">
-              Click to partner with us <ArrowRight />
+              Click to partner with us
             </button>
           </EmptyApplicationDialog>
         </div>

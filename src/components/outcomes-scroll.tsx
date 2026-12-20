@@ -7,6 +7,7 @@ export function OutcomesScroll() {
   useEffect(() => {
     const section = anchor.current?.closest<HTMLElement>("#outcomes");
     if (!section) return;
+    const scroller = section.querySelector<HTMLElement>(":scope > .section-scroll") ?? section;
     const scenes = Array.from(section.querySelectorAll<HTMLElement>(".outcome-scene"));
     const images = scenes.map((scene) => scene.querySelector<HTMLElement>(".outcome-scene-image"));
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -15,10 +16,10 @@ export function OutcomesScroll() {
     function paint() {
       frame = 0;
       if (!section) return;
-      const viewport = section.getBoundingClientRect();
+      const viewport = scroller.getBoundingClientRect();
       const offsets = scenes.map((scene) => {
         const rect = scene.getBoundingClientRect();
-        const distance = viewport.top + section.clientHeight / 2 - (rect.top + rect.height / 2);
+        const distance = viewport.top + scroller.clientHeight / 2 - (rect.top + rect.height / 2);
         return reducedMotion.matches ? 0 : Math.max(-rect.height * 0.15, Math.min(rect.height * 0.15, distance * 0.2));
       });
       images.forEach((image, index) => {
@@ -29,25 +30,26 @@ export function OutcomesScroll() {
       if (!frame) frame = requestAnimationFrame(paint);
     }
     function reset() {
-      section?.scrollTo({ top: 0, behavior: "instant" });
       schedule();
     }
 
     // Reset after the section is fully offscreen, including anchor and back navigation.
-    const visibility = new IntersectionObserver(([entry]) => {
-      if (entry && !entry.isIntersecting) reset();
-    });
-    visibility.observe(section);
     const resize = new ResizeObserver(schedule);
     resize.observe(section);
-    section.addEventListener("scroll", schedule, { passive: true });
+    scroller.addEventListener("scroll", schedule, { passive: true });
+    const root = section.closest(".foundry-home");
+    const activate = (event: Event) => {
+      if ((event as CustomEvent<{ id: string }>).detail?.id === "outcomes") reset();
+      else images.forEach((image) => image?.style.removeProperty("transform"));
+    };
+    root?.addEventListener("landing-section-activate", activate);
     reducedMotion.addEventListener("change", schedule);
     reset();
 
     return () => {
-      visibility.disconnect();
       resize.disconnect();
-      section.removeEventListener("scroll", schedule);
+      scroller.removeEventListener("scroll", schedule);
+      root?.removeEventListener("landing-section-activate", activate);
       reducedMotion.removeEventListener("change", schedule);
       cancelAnimationFrame(frame);
       images.forEach((image) => image?.style.removeProperty("transform"));

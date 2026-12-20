@@ -1,5 +1,5 @@
 import { Play } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import exposureVideo from "@/assets/Real people. Real problems.mp4";
 import brandPattern from "@/assets/Brand Pattern.svg";
 import { usePreloadedVideo } from "@/components/preloaded-video";
@@ -8,6 +8,16 @@ export function ExposureVideo() {
   const video = useRef<HTMLVideoElement>(null);
   const [paused, setPaused] = useState(true);
   const videoSource = usePreloadedVideo(exposureVideo);
+
+  useEffect(() => {
+    const root = video.current?.closest(".foundry-home");
+    if (!root) return;
+    const activation = (event: Event) => {
+      if ((event as CustomEvent<{ id: string }>).detail?.id !== "exposure") video.current?.pause();
+    };
+    root.addEventListener("landing-section-activate", activation);
+    return () => root.removeEventListener("landing-section-activate", activation);
+  }, []);
 
   return (
     <div className="story-visual visual-exposure exposure-video-container">

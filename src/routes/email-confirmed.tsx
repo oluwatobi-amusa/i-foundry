@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import { CheckCircle2 } from "lucide-react";
 
 import { AuthLayout } from "@/components/auth-layout";
 
@@ -45,7 +45,6 @@ function EmailConfirmedPage() {
 
       <Link to="/application" className="story-button mt-8 w-full">
         Complete my registration
-        <ArrowRight className="size-5" />
       </Link>
 
       <p className="mt-5 text-center text-sm text-muted-foreground">

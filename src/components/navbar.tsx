@@ -69,8 +69,8 @@ export function Navbar({ variant = "public" }: NavbarProps) {
   const isAuthenticated = variant === "authenticated";
 
   return (
-    <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-xl">
-      <div className="mx-auto flex h-25 max-w-[1440px] items-center justify-between px-5 py-2.5 md:px-10">
+    <header className="site-topbar">
+      <div className="site-topbar-inner mx-auto flex items-center justify-between px-5 md:px-10">
         <Link to="/" className="flex shrink-0 items-center" aria-label="Innovators Foundry home">
           <img src={applicationLogo} alt="Innovators Foundry" className="h-18 object-cover " />
         </Link>

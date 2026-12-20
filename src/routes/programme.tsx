@@ -1,25 +1,10 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
-import { ArrowRight, Check } from "lucide-react";
+import { Check } from "lucide-react";
 import { SectionHeading } from "@/components/section-heading";
+import { seoHead } from "@/seo.config";
 
 export const Route = createFileRoute("/programme")({
-  head: () => ({
-    meta: [
-      { title: "The Programme — Innovators Foundry" },
-      {
-        name: "description",
-        content:
-          "Explore the 14-week Discovery and Catalyst journey from self-discovery and idea validation to product launch.",
-      },
-      { property: "og:title", content: "The Programme — Innovators Foundry" },
-      {
-        property: "og:description",
-        content: "A structured journey from raw potential to market-ready products and founders.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: () => seoHead("/programme"),
   component: ProgrammePage,
 });
 
@@ -135,7 +120,7 @@ function ProgrammePage() {
             <h2 className="mt-3 font-display text-3xl font-bold">Ambitious. Bright. Aged 13–25.</h2>
           </div>
           <Link to="/join" className="story-button mt-8 shrink-0 md:mt-0">
-            Register interest <ArrowRight />
+            Register interest
           </Link>
         </div>
       </section>

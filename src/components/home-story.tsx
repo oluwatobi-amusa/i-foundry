@@ -1,13 +1,12 @@
 ﻿import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import discoverImage from "@/assets/Discover.jpg";
 import deepDiveImage from "@/assets/Deep Dive.jpg";
 import buildImage from "@/assets/Build.jpg";
 import labsImage from "@/assets/Labs.jpg";
 import reflectImage from "@/assets/Reflect.png";
-import { SectionBridge } from "@/components/section-bridge";
 import { JourneyImage } from "@/components/journey-image";
+import { SectionScroller } from "@/components/section-scroller";
 export function SectionLabel({ children }: { children: ReactNode }) {
   const label =
     typeof children === "string"
@@ -27,7 +26,7 @@ export function JoinButton({
 }) {
   return (
     <Link to="/join" className={`story-button story-button-${size} ${className}`} onClick={onClick}>
-      Join the Innovators <ArrowRight size={18} aria-hidden="true" />
+      Join the Innovators
     </Link>
   );
 }
@@ -125,6 +124,7 @@ export function JourneySection() {
   const current = stages[active] ?? stages[0];
   return (
     <section className="story-section journey-section" id="journey">
+      <SectionScroller label="From curiosity to capability section">
       <div className="story-container">
         <SectionLabel>02 / From curiosity to capability</SectionLabel>
         <h2 className="section-heading text-2xl md:text-3xl font-bold leading-9 md:leading-10 pt-8 pb-2">
@@ -172,7 +172,7 @@ export function JourneySection() {
                 disabled={active === 0}
                 onClick={() => activate(active - 1)}
               >
-                <ArrowLeft size={20} aria-hidden="true" />
+                Previous
               </button>
               <button
                 type="button"
@@ -182,18 +182,16 @@ export function JourneySection() {
                 disabled={active === stages.length - 1}
                 onClick={() => activate(active + 1)}
               >
-                <ArrowRight size={20} aria-hidden="true" />
+                Next
               </button>
             </div>
             <p className="sr-only" aria-live="polite" aria-atomic="true">
               Stage {active + 1} of 5: {current[0]}. {current[1]}
             </p>
-            <SectionBridge href="#future">
-              Follow your curiosity toward the possibilities ahead.
-            </SectionBridge>
           </div>
         </div>
       </div>
+      </SectionScroller>
     </section>
   );
 }

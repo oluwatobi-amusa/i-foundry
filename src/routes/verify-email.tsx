@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, MailCheck, RefreshCw } from "lucide-react";
+import { MailCheck, RefreshCw } from "lucide-react";
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { useEffect, useRef, useState } from "react";
 
@@ -230,7 +230,6 @@ function VerifyEmailPage() {
         className="story-button mt-7 w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
       >
         {isChecking ? "Confirming..." : "Confirm email"}
-        <ArrowRight className="size-5" />
       </button>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">

@@ -1,10 +1,14 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 export function CustomCursor() {
+  const [mounted, setMounted] = useState(false);
   const cursor = useRef<SVGSVGElement>(null);
   const dot = useRef<SVGCircleElement>(null);
   const ring = useRef<SVGCircleElement>(null);
   const trail = useRef<SVGPathElement>(null);
+
+  useEffect(() => setMounted(true), []);
 
   useEffect(() => {
     const pointer = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -98,11 +102,12 @@ export function CustomCursor() {
     };
   }, []);
 
-  return (
+  if (!mounted) return null;
+  return createPortal((
     <svg ref={cursor} className="custom-cursor" aria-hidden="true" focusable="false">
       <path ref={trail} className="custom-cursor-trail" />
       <circle ref={ring} className="custom-cursor-ring" r="18" />
       <circle ref={dot} className="custom-cursor-dot" r="3.5" />
     </svg>
-  );
+  ), document.body);
 }
