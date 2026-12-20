@@ -158,13 +158,13 @@ function VerifyEmailPage() {
             submittedCode.current = "";
           }}
           placeholder="you@example.com"
-          className="mt-2 h-12 rounded-(--story-button-radius) border-border px-4 shadow-none"
+          className="h-12 rounded-(--story-button-radius) border-border px-4 shadow-none"
         />
       </div>
 
       <div className="mt-6">
         <Label>Your code</Label>
-        <div className="mt-3 flex justify-center sm:justify-start">
+        <div className="flex justify-center sm:justify-start">
           <InputOTP
             maxLength={6}
             value={code}

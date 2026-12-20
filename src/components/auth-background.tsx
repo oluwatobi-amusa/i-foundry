@@ -7,13 +7,19 @@ const patternShapes = patternSvg.slice(
   patternSvg.lastIndexOf("</svg>"),
 );
 
-export function AuthBackground() {
+type AuthBackgroundProps = {
+  variant?: "animated" | "responsive";
+};
+
+export function AuthBackground({ variant = "animated" }: AuthBackgroundProps) {
   const artwork = useRef<SVGGElement>(null);
   const id = useId();
   const artworkId = `${id}-artwork`;
   const tileId = `${id}-tile`;
 
   useEffect(() => {
+    if (variant === "responsive") return;
+
     const motion = gsap.matchMedia();
 
     motion.add("(prefers-reduced-motion: no-preference)", () => {
@@ -41,7 +47,11 @@ export function AuthBackground() {
     });
 
     return () => motion.revert();
-  }, []);
+  }, [variant]);
+
+  if (variant === "responsive") {
+    return <div aria-hidden="true" className="auth-background-responsive" />;
+  }
 
   return (
     <div

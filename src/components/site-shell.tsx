@@ -14,6 +14,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
   const publicPage =
     pathname === "/programme" || pathname === "/brochure" || pathname === "/become-a-mentor";
   const authPage = /^\/(join|sign-in|verify-email|email-confirmed|payment)\/?$/.test(pathname);
+  const barlessAuthPage = /^\/(join|sign-in)\/?$/.test(pathname);
   const contentRef = useRef<HTMLElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const previousIndex = useRef(0);
@@ -63,14 +64,14 @@ export function SiteShell({ children }: { children: ReactNode }) {
 
   return (
     <div
-      className={`site-app-shell bg-background text-foreground${home || publicPage || authPage ? " home-shell" : ""}${publicPage || authPage ? " join-shell" : ""}`}
+      className={`site-app-shell bg-background text-foreground${home || publicPage || authPage ? " home-shell" : ""}${publicPage || authPage ? " join-shell" : ""}${barlessAuthPage ? " barless-auth-shell" : ""}`}
     >
       {home && (
         <a href="#home-content" className="home-skip">
           Skip to content
         </a>
       )}
-      <Navbar variant="public" />
+      {!barlessAuthPage && <Navbar variant="public" />}
 
       <main
         id={home ? "home-content" : "site-content"}
@@ -111,7 +112,15 @@ export function SiteShell({ children }: { children: ReactNode }) {
           </footer>
         )}
       </main>
-      <BottomBar key={pathname} home={home} contentRef={contentRef} activeIndex={activeIndex} setActiveIndex={setActiveIndex} />
+      {!barlessAuthPage && (
+        <BottomBar
+          key={pathname}
+          home={home}
+          contentRef={contentRef}
+          activeIndex={activeIndex}
+          setActiveIndex={setActiveIndex}
+        />
+      )}
     </div>
   );
 }

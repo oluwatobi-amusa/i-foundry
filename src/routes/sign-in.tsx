@@ -59,7 +59,7 @@ function SignInPage() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout fullViewport backgroundVariant="responsive">
       <div className="mb-7">
         <SectionLabel>Welcome back</SectionLabel>
         <h1 className="mt-2 font-display text-2xl font-bold tracking-[-0.035em]">
@@ -67,7 +67,7 @@ function SignInPage() {
         </h1>
       </div>
 
-      <form onSubmit={signIn} className="mt-8 grid gap-5 sm:grid-cols-2">
+      <form onSubmit={signIn} className="mt-8 grid grid-cols-1 gap-5">
         <div>
           <Label htmlFor="email">Email address</Label>
           <Input
@@ -76,7 +76,7 @@ function SignInPage() {
             type="email"
             autoComplete="email"
             required
-            className="mt-2 h-12 rounded-(--story-button-radius) border-border px-4 shadow-none"
+            className="h-12 rounded-(--story-button-radius) border-border px-4 shadow-none"
           />
         </div>
         <div>
@@ -87,7 +87,7 @@ function SignInPage() {
             type="password"
             autoComplete="current-password"
             required
-            className="mt-2 h-12 rounded-(--story-button-radius) border-border px-4 shadow-none"
+            className="h-12 rounded-(--story-button-radius) border-border px-4 shadow-none"
           />
         </div>
         {error && (
@@ -103,7 +103,7 @@ function SignInPage() {
         <button
           type="submit"
           disabled={isSubmitting}
-          className="story-button col-span-full w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+          className="story-button auth-submit cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting && <Loader2 className="size-5 animate-spin" />}
           {isSubmitting ? "Signing in..." : "Sign in"}

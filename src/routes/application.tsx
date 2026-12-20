@@ -94,7 +94,7 @@ const personalityQuestions = [
   },
 ] as const;
 
-const fieldClass = "mt-2 h-12 rounded-lg border-border px-4 shadow-none";
+const fieldClass = "h-12 rounded-lg border-border px-4 shadow-none";
 
 function ApplicationPage() {
   const navigate = useNavigate();
@@ -471,7 +471,7 @@ function ApplicationPage() {
                         id="applicant-class"
                         value={profile.educationLevel}
                         onChange={(event) => updateProfile({ educationLevel: event.currentTarget.value })}
-                        className="mt-2 h-12 w-full rounded-lg border border-border bg-background px-4 text-sm"
+                        className="h-12 w-full rounded-lg border border-border bg-background px-4 text-sm"
                       >
                         <option value="">Select your class</option>
                         {classes.map((item) => (
@@ -497,7 +497,7 @@ function ApplicationPage() {
                         id="applicant-interest"
                         value={profile.interest}
                         onChange={(event) => updateProfile({ interest: event.currentTarget.value })}
-                        className="mt-2 h-12 w-full rounded-lg border border-border bg-background px-4 text-sm"
+                        className="h-12 w-full rounded-lg border border-border bg-background px-4 text-sm"
                       >
                         <option value="">Choose an area</option>
                         {interests.map((item) => (
@@ -570,7 +570,7 @@ function ApplicationPage() {
                     rows={10}
                     maxLength={5000}
                     placeholder="The problem, who it affects, and how you would build the first version..."
-                    className="mt-2 rounded-lg border-border px-4 py-3 shadow-none"
+                    className="rounded-lg border-border px-4 py-3 shadow-none"
                   />
                   <p className="mt-2 text-xs text-muted-foreground">
                     {profile.challengeAnswer.trim().length} characters (80 minimum)
@@ -596,7 +596,7 @@ function ApplicationPage() {
                           id={`personality-${question.key}`}
                           value={profile.personalityAnswers[question.key] ?? ""}
                           onChange={(event) => updatePersonality(question.key, event.currentTarget.value)}
-                          className="mt-2 h-12 w-full rounded-lg border border-border bg-background px-4 text-sm"
+                          className="h-12 w-full rounded-lg border border-border bg-background px-4 text-sm"
                         >
                           <option value="">Choose an answer</option>
                           {question.options.map((option) => (

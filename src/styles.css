@@ -253,6 +253,7 @@ body,
 :root {
   color-scheme: dark;
   --radius: 0.125rem;
+  --field-label-gap: 2px;
   --image-radius: 12px;
   --story-button-radius: 6px;
   --background: oklch(0.12 0.008 270);
@@ -2394,6 +2395,9 @@ img {
   position: relative;
   min-height: 100dvh;
 }
+.barless-auth-shell {
+  --bar-h: 0;
+}
 .site-topbar {
   position: fixed;
   inset: 0 0 auto;
@@ -2713,6 +2717,50 @@ img {
 }
 .auth-layout-content {
   min-height: calc(100dvh - 2 * var(--bar-h));
+}
+.auth-screen {
+  height: 100dvh;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: #0b1829;
+}
+.auth-screen .auth-layout-content {
+  min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  max-width: 672px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.auth-screen.auth-screen-wide .auth-layout-content {
+  max-width: 880px;
+}
+.auth-background-responsive {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #0b1829;
+  background-image: url("./assets/mobile_bg.svg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+@media (min-width: 768px) {
+  .auth-background-responsive {
+    background-image: url("./assets/tablet_bg.svg");
+  }
+}
+@media (min-width: 1024px) {
+  .auth-background-responsive {
+    background-image: url("./assets/desktop_bg.svg");
+  }
+}
+.auth-submit {
+  width: fit-content;
+  justify-self: start;
 }
 @media (max-width: 767px) {
   .site-content-footer > div,

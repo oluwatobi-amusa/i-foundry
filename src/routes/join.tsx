@@ -10,7 +10,7 @@ export const Route = createFileRoute("/join")({
 
 function JoinPage() {
   return (
-    <AuthLayout>
+    <AuthLayout fullViewport wide backgroundVariant="responsive">
       <JoinForm />
     </AuthLayout>
   );

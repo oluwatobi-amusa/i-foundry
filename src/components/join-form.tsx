@@ -1,14 +1,16 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Check, Eye, EyeOff, X } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 
+import checkboxCircleFillSvg from "@/assets/checkbox-circle-fill.svg?raw";
+import checkboxCircleLineSvg from "@/assets/checkbox-circle-line.svg?raw";
 import { SectionLabel } from "@/components/home-story";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { registerInnovator } from "@/lib/innovators.functions";
 
 const fieldClass =
-  "mt-2 h-12 rounded-(--story-button-radius) border-border bg-background px-4 shadow-none";
+  "h-12 rounded-(--story-button-radius) border-border bg-background px-4 shadow-none";
 
 const rules = [
   { key: "upper", label: "1 uppercase letter", test: (value: string) => /[A-Z]/.test(value) },
@@ -95,7 +97,10 @@ export function JoinForm() {
         </h1>
       </div>
 
-      <form onSubmit={createAccount} className="grid gap-5 sm:grid-cols-2">
+      <form
+        onSubmit={createAccount}
+        className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 lg:grid-cols-3"
+      >
         <div>
           <Label htmlFor="firstName">First name</Label>
           <Input
@@ -144,7 +149,7 @@ export function JoinForm() {
             className={fieldClass}
           />
         </div>
-        <div className="sm:col-span-2">
+        <div className="sm:col-span-2 lg:col-span-2">
           <Label htmlFor="address">Address</Label>
           <Input
             id="address"
@@ -214,7 +219,7 @@ export function JoinForm() {
           )}
         </div>
 
-        <div className="sm:col-span-2" aria-live="polite">
+        <div className="sm:col-span-2 lg:col-span-3" aria-live="polite">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             Password checklist
           </p>
@@ -227,11 +232,16 @@ export function JoinForm() {
                 }`}
               >
                 <span
-                  className={`grid size-4 place-items-center rounded-full border ${
-                    rule.passed ? "border-emerald-500 bg-emerald-500/15" : "border-border"
+                  aria-hidden="true"
+                  className={`password-requirement-icon grid size-5 shrink-0 place-items-center [&_svg]:block [&_svg]:size-5 ${
+                    rule.passed ? "text-primary" : "text-muted-foreground"
                   }`}
-                >
-                  {rule.passed ? <Check className="size-3" /> : <X className="size-3 opacity-50" />}
+                  dangerouslySetInnerHTML={{
+                    __html: rule.passed ? checkboxCircleFillSvg : checkboxCircleLineSvg,
+                  }}
+                />
+                <span className="sr-only">
+                  {rule.passed ? "Requirement met" : "Requirement not met"}
                 </span>
                 {rule.label}
               </li>
@@ -240,7 +250,10 @@ export function JoinForm() {
         </div>
 
         {error && (
-          <p role="alert" className="col-span-full text-sm leading-5 text-destructive">
+          <p
+            role="alert"
+            className="sm:col-span-2 lg:col-span-3 text-sm leading-5 text-destructive"
+          >
             {error}
           </p>
         )}
@@ -248,7 +261,7 @@ export function JoinForm() {
         <button
           type="submit"
           disabled={isSubmitting || !passwordValid || !confirmValid}
-          className="story-button col-span-full mt-1 w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+          className="story-button auth-submit sm:col-span-2 lg:col-span-3 mt-1 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSubmitting ? "Creating account..." : "Create account"}
         </button>
