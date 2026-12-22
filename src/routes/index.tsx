@@ -6,7 +6,7 @@ import { HeadingParticleReveals } from "@/components/heading-particle-reveals";
 import { LoopingFields } from "@/components/looping-fields";
 import { OutcomesScroll } from "@/components/outcomes-scroll";
 import { SectionScroller } from "@/components/section-scroller";
-import restlessMinds from "@/assets/restless_minds.webp";
+import restlessMinds from "@/assets/restless_minds.svg";
 import artificialIntelligence from "@/assets/artificial intelligence.jpg";
 import fmcg from "@/assets/FMCG.jpg";
 import automobile from "@/assets/automobile.jpg";
@@ -18,6 +18,8 @@ import financeBusiness from "@/assets/finance and business.jpg";
 import lagosMap from "@/assets/Lagos.png";
 import abujaMap from "@/assets/Abuja.png";
 import africaMap from "@/assets/Africa.png";
+import brandPattern from "@/assets/Brand Pattern.svg";
+import { Button } from "@/components/ui/button";
 import realProduct from "@/assets/real product.jpg";
 import portfolio from "@/assets/portfolio.jpg";
 import growthMap from "@/assets/growth map.jpg";
@@ -87,10 +89,10 @@ function HomePage() {
           <div className="story-container hero-content">
             <div className="hero-copy">
               <SectionLabel>For the next generation of African builders</SectionLabel>
-              <h1 id="hero-title" className="text-3xl md:text-4xl font-bold capitalize pt-8 pb-2">
+              <p id="hero-title" className="section-heading text-[45px] md:text-[35px] leading-[1.2] font-bold capitalize pt-4">
                 Build what comes <span>next.</span>
-              </h1>
-              <p>
+              </p>
+              <p className="text-sm">
                 An immersive programme for ambitious young Africans ready to turn curiosity into
                 skills, ideas into products, and potential into proof.
               </p>
@@ -112,16 +114,10 @@ function HomePage() {
             />
             <div>
               <SectionLabel>01 / Not another classroom.</SectionLabel>
-              <h2
-                id="mindset-title"
-                className="section-heading text-2xl md:text-3xl font-bold leading-9 md:leading-10 pt-8 pb-2"
-              >
-                You were not built to sit still.
-              </h2>
-              <p>
-                You have ideas. Questions. Things you want to change. Innovators Foundry gives you the
-                environment, skills and people to start building.
+              <p id="mindset-title" className="section-heading text-[30px] md:text-[40px] font-medium leading-12 pt-4 capitalize">
+                  You were not built to <br /> <span>sit still.</span>
               </p>
+              <p className="text-sm"> You have ideas. Questions. Things you want to change. Innovators Foundry gives you the environment, skills and people to start building.</p>
             </div>
           </div>
         </SectionScroller>
@@ -133,10 +129,10 @@ function HomePage() {
             <div className="future-header">
               <div className="future-intro">
                 <SectionLabel>03 / Follow your curiosity</SectionLabel>
-                <h2 className="section-heading text-2xl md:text-3xl font-bold leading-9 md:leading-10 pt-8 pb-2">
+                <p className="section-heading text-[40px] font-bold leading-9 md:leading-10 pt-4">
                   Explore what’s shaping the future.
-                </h2>
-                <p>
+                </p>
+                <p className="text-sm">
                   Find the problems that move you. Discover the possibilities ahead.
                 </p>
               </div>
@@ -161,10 +157,10 @@ function HomePage() {
           <SectionLabel>04 / From idea → reality</SectionLabel>
           <div className="build-header">
             <div className="build-copy">
-              <h2 className="section-heading text-2xl md:text-3xl font-bold leading-9 md:leading-10 pt-8 pb-2">
+              <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 pt-4 capitalize">
                 Don’t just learn it. <span>Build it.</span>
-              </h2>
-              <p>
+              </p>
+              <p className="text-sm">
                 Research a problem. Test an idea. Create a solution. Put it in front of real people.
               </p>
             </div>
@@ -199,9 +195,9 @@ function HomePage() {
         <SectionScroller label="More than a new skill section">
           <div className="story-container">
             <SectionLabel>05 / More than a new skill</SectionLabel>
-            <h2 className="section-heading text-2xl md:text-3xl font-bold leading-9 md:leading-10 pt-8 pb-2">
+            <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 pt-4 capitalize">
               Watch who you become.
-            </h2>
+            </p>
             <ol className="identity-path">
               {identities.map(([title, copy], i) => (
                 <li key={title}>
@@ -214,90 +210,82 @@ function HomePage() {
           </div>
         </SectionScroller>
       </section>
-      <section className="story-paper story-section outcomes-section" id="outcomes">
+      <section className="story-section outcomes-section" id="outcomes">
         <SectionScroller label="Potential with proof section">
-          <OutcomesScroll />
-          <div className="outcomes-heading">
-            <div className="story-container">
-              <SectionLabel>06 / Potential, with proof</SectionLabel>
-              <h2 className="section-heading text-2xl md:text-3xl font-bold leading-9 md:leading-10 pt-8 pb-2">
-                Leave with more than knowledge.
-              </h2>
-            </div>
-          </div>
-          <div className="outcomes-scenes">
-            {outcomes.map(({ title, copy, image }, i) => (
-              <article className="outcome-scene" key={title}>
-                <img className="outcome-scene-image"
-                  src={image}
-                  alt={title}
-                  loading="lazy" />
-                <div className="outcome-scene-shade" aria-hidden="true" />
-                <div className="outcome-scene-copy story-container">
-                  <span className="outcome-number">0{i + 1}</span>
-                  <p className="text-2xl font-bold leading-9 md:leading-10">{title}</p>
-                  <p className="text-white">{copy}</p>
-                </div>
-              </article>
-            ))}
-          </div>
+          <OutcomesScroll
+            label="Leave with more than knowledge"
+            cards={outcomes.map(({ title, copy, image }) => ({
+              title,
+              description: copy,
+              image,
+              alt: title,
+              accent: "#fe890d",
+            }))}
+            header={
+              <div>
+                <SectionLabel>06 / Potential, with proof</SectionLabel>
+                <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 pt-4 capitalize">
+                  Leave with more than knowledge.
+                </p>
+              </div>
+            }
+          />
         </SectionScroller>
       </section>
       <section className="story-section exposure-section" id="exposure">
         <SectionScroller label="Real people and real problems section">
         <div className="story-container">
-          <SectionLabel>07 / Real people. Real problems.</SectionLabel>
+          <ExposureVideo />
           <div className="exposure-header">
             <div className="grid gap-2">
-              <h2 className="section-heading text-3xl font-bold leading-9 md:leading-10 pt-8 pb-2">
+              <SectionLabel>07 / Real people. Real problems.</SectionLabel>
+              <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 pt-4 capitalize">
               The world becomes your classroom.
-              </h2>
-              <p> Meet the people building Africa’s future — inside startups, research labs, manufacturing facilities and innovation hubs.</p>
+              </p>
+              <p className="text-sm"> Meet the people building Africa’s future — inside startups, research labs, manufacturing facilities and innovation hubs.</p>
             </div>
           </div>
-          <ExposureVideo />
         </div>
         </SectionScroller>
       </section>
       <section className="story-paper story-section format-section" id="programme">
         <SectionScroller label="Programme format section">
-        <div className="story-container">
-          <div className="section-intro">
-            <div>
-              <SectionLabel>08 / Make room for your ambition</SectionLabel>
-              <h2 className="section-heading text-3xl md:text-4xl font-bold leading-9 md:leading-10 pt-8 pb-2">
-                Built to fit ambitious lives.
-              </h2>
-            </div>
-            <p>
-              Weekend-intensive format.
-              <br />
-              Ages 13–23.
+        <div className="format-split">
+          <div className="format-copy">
+            <SectionLabel>08 / Make room for your ambition</SectionLabel>
+            <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 pt-4 capitalize">
+              Built to fit ambitious lives.
             </p>
+            <p className="text-sm">
+              Weekend-intensive format (Ages 13–23).
+            </p>
+            <Button asChild className="mt-6">
+              <Link to="/programme">Explore the programme</Link>
+            </Button>
           </div>
-          <div className="format-grid">
-            {[
-              { place: "Lagos", format: "Physical sessions", map: lagosMap },
-              { place: "Abuja", format: "Physical sessions", map: abujaMap },
-              { place: "Africa-wide", format: "Online track", map: africaMap },
-            ].map(({ place, format, map }) => (
-              <div key={place}>
-                <img
-                  className="format-map"
-                  src={map}
-                  alt={`Map of ${place === "Africa-wide" ? "Africa" : place}`}
-                  width={72}
-                  height={72}
-                  loading="eager"
-                />
-                <h3>{place}</h3>
-                <p>{format}</p>
-              </div>
-            ))}
+          <div className="format-visual" style={{ backgroundImage: `url("${brandPattern}")` }}>
+            <ul className="format-card backdrop-blur-lg backdrop-saturate-[1.2]">
+              {[
+                { place: "Lagos", format: "Physical sessions", map: lagosMap },
+                { place: "Abuja", format: "Physical sessions", map: abujaMap },
+                { place: "Africa-wide", format: "Online track", map: africaMap },
+              ].map(({ place, format, map }) => (
+                <li key={place}>
+                  <img
+                    src={map}
+                    alt={`Map of ${place === "Africa-wide" ? "Africa" : place}`}
+                    width={80}
+                    height={72}
+                    loading="eager"
+                  />
+                  <div>
+                    <h3>{place}</h3>
+                    <p>{format}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
-          <Link to="/programme" className="story-secondary">
-            Explore the programme
-          </Link>
         </div>
         </SectionScroller>
       </section>
@@ -306,11 +294,11 @@ function HomePage() {
         <div className="story-container faq-grid">
           <div>
             <SectionLabel>A little clarity</SectionLabel>
-            <h2 className="section-heading text-3xl md:text-4xl font-bold leading-9 md:leading-10 pt-8 pb-2">
+            <p className="section-heading text-[40px] font-bold leading-9 md:leading-10 pt-2 pb-2">
               Before you take
               <br />
               the next step.
-            </h2>
+            </p>
           </div>
           <div>
             {[
@@ -348,12 +336,12 @@ function HomePage() {
         <div className="story-container">
           <Sparkles size={30} aria-hidden="true" />
           <SectionLabel>Your move.</SectionLabel>
-          <h2 className="section-heading text-3xl md:text-4xl font-bold leading-9 md:leading-10 pt-8 pb-2">
+          <p className="section-heading text-[40px] font-bold leading-9 md:leading-10 pt-2 pb-2">
             Ready to build
             <br />
             what comes next?
-          </h2>
-          <p>
+          </p>
+          <p className="text-sm">
             Bring your curiosity, ambition and willingness to grow. We’ll help you turn it into
             something real.
           </p>

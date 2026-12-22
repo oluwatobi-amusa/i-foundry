@@ -8,6 +8,8 @@ import { SectionLabel } from "@/components/home-story";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { registerInnovator } from "@/lib/innovators.functions";
+import { PENDING_EMAIL_KEY } from "@/lib/participant-storage";
+import { Button } from "@/components/ui/button";
 
 const fieldClass =
   "h-12 rounded-(--story-button-radius) border-border bg-background px-4 shadow-none";
@@ -23,8 +25,6 @@ const rules = [
   },
   { key: "length", label: "At least 7 characters", test: (value: string) => value.length >= 7 },
 ] as const;
-
-export const PENDING_EMAIL_KEY = "if-pending-email";
 
 export function JoinForm() {
   const navigate = useNavigate();
@@ -258,13 +258,13 @@ export function JoinForm() {
           </p>
         )}
 
-        <button
+        <Button
           type="submit"
           disabled={isSubmitting || !passwordValid || !confirmValid}
-          className="story-button auth-submit sm:col-span-2 lg:col-span-3 mt-1 cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+          className="mt-1 sm:col-span-2 lg:col-span-3"
         >
           {isSubmitting ? "Creating account..." : "Create account"}
-        </button>
+        </Button>
       </form>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">

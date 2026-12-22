@@ -4,11 +4,12 @@ import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { useEffect, useRef, useState } from "react";
 
 import { AuthLayout } from "@/components/auth-layout";
-import { PENDING_EMAIL_KEY } from "@/components/join-form";
 import { Input } from "@/components/ui/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { Label } from "@/components/ui/label";
 import { resendOtp, verifyOtp } from "@/lib/innovators.functions";
+import { PENDING_EMAIL_KEY } from "@/lib/participant-storage";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/verify-email")({
   head: () => ({
@@ -223,14 +224,14 @@ function VerifyEmailPage() {
         </p>
       )}
 
-      <button
+      <Button
         type="button"
         onClick={() => void confirm(code)}
         disabled={isChecking || code.length !== 6}
-        className="story-button mt-7 w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-7"
       >
         {isChecking ? "Confirming..." : "Confirm email"}
-      </button>
+      </Button>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
         Wrong email address?{" "}

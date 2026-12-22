@@ -1,6 +1,7 @@
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { Printer } from "lucide-react";
 import { seoHead } from "@/seo.config";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/brochure")({
   head: () => seoHead("/brochure"),
@@ -36,13 +37,9 @@ function BrochurePage() {
                 growth partner.
               </h1>
             </div>
-            <button
-              type="button"
-              onClick={() => window.print()}
-              className="print-hidden content-print-button"
-            >
+            <Button type="button" onClick={() => window.print()} className="print-hidden">
               <Printer /> Print / save PDF
-            </button>
+            </Button>
           </div>
         </div>
       </section>
@@ -153,9 +150,9 @@ function BrochurePage() {
             <p className="eyebrow text-signal">Ready to begin?</p>
             <h2 className="mt-3 font-display text-3xl font-bold">Build your proof.</h2>
           </div>
-          <Link to="/join" className="story-button mt-7 shrink-0 md:mt-0">
-            Join the Innovators
-          </Link>
+          <Button asChild className="mt-7 shrink-0 md:mt-0">
+            <Link to="/join">Join the Innovators</Link>
+          </Button>
         </section>
       </div>
     </article>

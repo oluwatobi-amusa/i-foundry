@@ -3,6 +3,7 @@ import { CheckCircle2, CreditCard, Loader2, MailCheck, ShieldCheck } from "lucid
 import { useEffect, useState } from "react";
 
 import { AuthLayout } from "@/components/auth-layout";
+import { Button } from "@/components/ui/button";
 import {
   confirmRegistrationPayment,
   getRegistration,
@@ -33,18 +34,18 @@ function PaymentPage() {
         if (cancelled) return;
 
         if (!registration.authenticated) {
-          await navigate({ to: "/sign-in" });
+          await navigate({ to: "/sign-in", replace: true });
           return;
         }
         setEmail(registration.innovator?.email ?? "");
         setFee(registration.registrationFee);
 
         if (registration.paymentStatus === "paid") {
-          await navigate({ to: "/dashboard" });
+          await navigate({ to: "/dashboard", replace: true });
           return;
         }
         if (!registration.submitted) {
-          await navigate({ to: "/application" });
+          await navigate({ to: "/application", replace: true });
           return;
         }
 
@@ -116,9 +117,9 @@ function PaymentPage() {
             <CheckCircle2 className="mt-0.5 size-5 shrink-0" />
             Your registration is complete. Your dashboard is open.
           </p>
-          <Link to="/dashboard" className="story-button mt-8 w-full">
-            Go to my dashboard
-          </Link>
+          <Button asChild className="mt-8">
+            <Link to="/dashboard">Go to my dashboard</Link>
+          </Button>
         </>
       )}
 
@@ -144,15 +145,10 @@ function PaymentPage() {
             )}
           </div>
 
-          <button
-            type="button"
-            onClick={startPayment}
-            disabled={isStarting}
-            className="story-button mt-6 w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
-          >
+          <Button type="button" onClick={startPayment} disabled={isStarting} className="mt-6">
             {isStarting ? "Opening Paystack..." : "Make payment"}
-            {isStarting ? <Loader2 className="size-5 animate-spin" /> : <CreditCard className="size-5" />}
-          </button>
+            {isStarting ? <Loader2 className="animate-spin" /> : <CreditCard />}
+          </Button>
 
           <p className="mt-4 flex items-center justify-center gap-2 text-xs text-muted-foreground">
             <ShieldCheck className="size-4" />
@@ -164,14 +160,9 @@ function PaymentPage() {
       {state === "error" && (
         <>
           <p className="mt-3 text-sm leading-6 text-destructive">{message}</p>
-          <button
-            type="button"
-            onClick={startPayment}
-            disabled={isStarting}
-            className="story-button mt-6 w-full cursor-pointer disabled:opacity-60"
-          >
+          <Button type="button" onClick={startPayment} disabled={isStarting} className="mt-6">
             {isStarting ? "Opening Paystack..." : "Try payment again"}
-          </button>
+          </Button>
           <p className="mt-4 text-center text-xs text-muted-foreground">
             Already paid? Your dashboard opens the next time you sign in.
           </p>

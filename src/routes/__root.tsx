@@ -14,7 +14,9 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { SiteShell } from "../components/site-shell";
 import { SiteLoader } from "../components/site-loader";
 import { CustomCursor } from "../components/custom-cursor";
+import { Toaster } from "../components/ui/sonner";
 import { THEME_COLOR } from "../seo.config";
+import { Button } from "@/components/ui/button";
 
 function NotFoundComponent() {
   return (
@@ -55,21 +57,17 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
           Something went wrong on our end. You can try refreshing or head back home.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
-          <button
+          <Button
             onClick={() => {
               router.invalidate();
               reset();
             }}
-            className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Try again
-          </button>
-          <a
-            href="/"
-            className="inline-flex items-center justify-center rounded-md border border-input bg-background px-4 py-2 text-sm font-medium text-foreground transition-colors hover:bg-accent"
-          >
-            Go home
-          </a>
+          </Button>
+          <Button asChild>
+            <a href="/">Go home</a>
+          </Button>
         </div>
       </div>
     </div>
@@ -130,6 +128,7 @@ function RootComponent() {
           <Outlet />
         </SiteShell>
       </SiteLoader>
+      <Toaster />
       <CustomCursor />
     </QueryClientProvider>
   );

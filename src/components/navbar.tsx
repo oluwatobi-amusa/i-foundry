@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { Menu, Moon, Sun, X } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { JoinButton } from "@/components/home-story";
+import { SignOutButton } from "@/components/sign-out-button";
 import applicationLogo from "@/assets/logo variants/Logo V2 pry colour.png";
-import { logoutInnovator } from "@/lib/innovators.functions";
+import { useParticipantSession } from "@/hooks/use-participant-session";
 
 const links = [
   { to: "/", label: "Home" },
@@ -20,9 +21,7 @@ type NavbarProps = {
 
 export function Navbar({ variant = "public" }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [light, setLight] = useState(false);
-  const [isSigningOut, setIsSigningOut] = useState(false);
-  const [signOutError, setSignOutError] = useState("");
+  const participantSession = useParticipantSession();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -36,37 +35,11 @@ export function Navbar({ variant = "public" }: NavbarProps) {
     return () => document.removeEventListener("keydown", closeOnEscape);
   }, [menuOpen]);
 
-  useEffect(() => {
-    const saved = window.localStorage.getItem("if-theme");
-    const isLight = saved === "light";
-    setLight(isLight);
-    document.documentElement.classList.toggle("light", isLight);
-  }, []);
-
-  function toggleTheme() {
-    const next = !light;
-    setLight(next);
-    document.documentElement.classList.toggle("light", next);
-    window.localStorage.setItem("if-theme", next ? "light" : "dark");
-  }
-
-  async function signOut() {
-    setSignOutError("");
-    setIsSigningOut(true);
-
-    try {
-      await logoutInnovator();
-      window.location.assign("/");
-    } catch (error) {
-      setSignOutError(
-        error instanceof Error ? error.message : "We couldn't sign you out. Please try again.",
-      );
-    } finally {
-      setIsSigningOut(false);
-    }
-  }
-
-  const isAuthenticated = variant === "authenticated";
+  const isAuthenticated =
+    variant === "authenticated" || participantSession.status === "authenticated";
+  const isSessionLoading =
+    variant !== "authenticated" && participantSession.status === "loading";
+  const destination = participantSession.destination ?? "/application";
 
   return (
     <header className="site-topbar">
@@ -92,42 +65,38 @@ export function Navbar({ variant = "public" }: NavbarProps) {
         )}
 
         <div className="flex items-center gap-2">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={toggleTheme}
-            aria-label={light ? "Use dark theme" : "Use light theme"}
-            title={light ? "Use dark theme" : "Use light theme"}
-          >
-            {light ? <Moon /> : <Sun />}
-          </Button>
-          {isAuthenticated ? (
-            <Button variant="outline" onClick={signOut} disabled={isSigningOut}>
-              {isSigningOut ? "Signing out..." : "Sign out"}
-            </Button>
+          {isSessionLoading ? (
+            <span aria-hidden="true" className="h-11 w-11 md:w-[238px]" />
+          ) : isAuthenticated ? (
+            <>
+              <Button asChild className="hidden md:inline-flex">
+                <Link to={destination}>
+                  {destination === "/dashboard" ? "Dashboard" : "Your registration"}
+                </Link>
+              </Button>
+              <SignOutButton
+                wrapperClassName="relative"
+                errorClassName="absolute right-0 top-full w-max max-w-[calc(100vw-40px)]"
+              />
+            </>
           ) : (
             <>
-              <JoinButton size="nav" className="home-nav-cta" />
-              <Button
-                variant="outline"
-                size="icon"
-                className="rounded-none md:hidden"
+              <JoinButton className="home-nav-cta" />
+              {/* Icon-only menu toggle: intentionally kept out of the shared button style. */}
+              <button
+                type="button"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-none border border-input bg-background text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring md:hidden [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
                 onClick={() => setMenuOpen((value) => !value)}
                 aria-label="Toggle menu"
                 aria-expanded={menuOpen}
                 aria-controls="mobile-navigation"
               >
                 {menuOpen ? <X /> : <Menu />}
-              </Button>
+              </button>
             </>
           )}
         </div>
       </div>
-      {signOutError && (
-        <p role="alert" className="px-5 pb-3 text-right text-sm text-destructive md:px-10">
-          {signOutError}
-        </p>
-      )}
       {!isAuthenticated && menuOpen && (
         <nav
           id="mobile-navigation"
@@ -147,7 +116,7 @@ export function Navbar({ variant = "public" }: NavbarProps) {
                 {link.label}
               </Link>
             ))}
-            <JoinButton size="nav" className="mt-4" onClick={() => setMenuOpen(false)} />
+            <JoinButton className="mt-4" onClick={() => setMenuOpen(false)} />
           </div>
         </nav>
       )}

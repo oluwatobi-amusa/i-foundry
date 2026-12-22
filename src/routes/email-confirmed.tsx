@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CheckCircle2 } from "lucide-react";
 
 import { AuthLayout } from "@/components/auth-layout";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/email-confirmed")({
   head: () => ({ meta: [{ title: "Email confirmed — Innovators Foundry" }] }),
@@ -43,9 +44,9 @@ function EmailConfirmedPage() {
         ))}
       </ol>
 
-      <Link to="/application" className="story-button mt-8 w-full">
-        Complete my registration
-      </Link>
+      <Button asChild className="mt-8">
+        <Link to="/application">Complete my registration</Link>
+      </Button>
 
       <p className="mt-5 text-center text-sm text-muted-foreground">
         Made a mistake?{" "}

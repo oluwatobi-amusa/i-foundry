@@ -4,6 +4,7 @@ import { Check } from "lucide-react";
 import mentorsImage from "@/assets/mentors.jpeg";
 import { SectionHeading } from "@/components/section-heading";
 import { seoHead } from "@/seo.config";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -73,9 +74,11 @@ function BecomeAMentorPage() {
             audacious youths.
 
           </p>
-          <Link to="/become-a-mentor-registration" className="story-button mt-8">
+          <Button asChild className="mt-8">
+            <Link to="/become-a-mentor-registration">
               Apply to Become a Mentor
-          </Link>
+            </Link>
+          </Button>
           </div>
           <img
             className="mentor-hero-image"
@@ -98,9 +101,9 @@ function BecomeAMentorPage() {
           and shape Africa’s innovative landscape through impactful collaboration.
         </p>
         <EmptyApplicationDialog>
-          <button className="story-button mt-8">
+          <Button className="mt-8">
             Click to partner with us
-          </button>
+          </Button>
         </EmptyApplicationDialog>
       </section>
 
@@ -184,9 +187,9 @@ function BecomeAMentorPage() {
             drives sustainable growth.
           </p>
           <EmptyApplicationDialog>
-            <button className="story-button mt-8">
+            <Button className="mt-8">
               Click to partner with us
-            </button>
+            </Button>
           </EmptyApplicationDialog>
         </div>
       </section>

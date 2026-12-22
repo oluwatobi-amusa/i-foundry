@@ -1,5 +1,6 @@
 ﻿import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import discoverImage from "@/assets/Discover.jpg";
 import deepDiveImage from "@/assets/Deep Dive.jpg";
 import buildImage from "@/assets/Build.jpg";
@@ -7,27 +8,28 @@ import labsImage from "@/assets/Labs.jpg";
 import reflectImage from "@/assets/Reflect.png";
 import { JourneyImage } from "@/components/journey-image";
 import { SectionScroller } from "@/components/section-scroller";
+import { Button } from "@/components/ui/button";
 export function SectionLabel({ children }: { children: ReactNode }) {
   const label =
     typeof children === "string"
       ? children.toLowerCase().replace(/[a-z]/i, (letter) => letter.toUpperCase())
       : children;
 
-  return <p className="story-label">{label}</p>;
+  return <p className="story-label text-sm italic">{label}</p>;
 }
 export function JoinButton({
-  size = "default",
-  className = "",
+  className,
   onClick,
 }: {
-  size?: "default" | "nav";
   className?: string;
   onClick?: () => void;
 }) {
   return (
-    <Link to="/join" className={`story-button story-button-${size} ${className}`} onClick={onClick}>
-      Join the Innovators
-    </Link>
+    <Button asChild className={className}>
+      <Link to="/join" onClick={onClick}>
+        Join the Innovators
+      </Link>
+    </Button>
   );
 }
 /** Supply src and alt to replace the artwork with final photography. */
@@ -127,10 +129,10 @@ export function JourneySection() {
       <SectionScroller label="From curiosity to capability section">
       <div className="story-container">
         <SectionLabel>02 / From curiosity to capability</SectionLabel>
-        <h2 className="section-heading text-2xl md:text-3xl font-bold leading-9 md:leading-10 pt-8 pb-2">
+        <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 pt-4 capitalize">
           How innovators are made.
-        </h2>
-        <p className="journey-intro">One journey. A different version of you.</p>
+        </p>
+        <p className="journey-intro text-sm">One journey. A different version of you.</p>
         <div className="journey-layout">
           <div className="journey-sticky">
             <JourneyImage
@@ -172,7 +174,7 @@ export function JourneySection() {
                 disabled={active === 0}
                 onClick={() => activate(active - 1)}
               >
-                Previous
+                <ChevronLeft size={19} aria-hidden="true" />
               </button>
               <button
                 type="button"
@@ -182,7 +184,7 @@ export function JourneySection() {
                 disabled={active === stages.length - 1}
                 onClick={() => activate(active + 1)}
               >
-                Next
+                <ChevronRight size={19} aria-hidden="true" />
               </button>
             </div>
             <p className="sr-only" aria-live="polite" aria-atomic="true">

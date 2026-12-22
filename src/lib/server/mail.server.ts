@@ -1,5 +1,4 @@
-import { appUrl, formatNaira, registrationFeeNgn, requireServerEnv, serverEnv } from "./env.server";
-import { query } from "./db.server";
+import { appUrl, formatNaira, registrationFeeNgn, requireServerEnv, serverEnv } from "./env.server.ts";
 
 /**
  * Emails are sent by the deployed Supabase edge function `innovator-email`,
@@ -7,11 +6,17 @@ import { query } from "./db.server";
  * EMAIL_FUNCTION_SECRET.
  */
 async function functionEndpoint(): Promise<{ url: string; key: string }> {
-  const base = (serverEnv("SUPABASE_URL") ?? requireServerEnv("VITE_SUPABASE_URL")).replace(/\/+$/, "");
-  return { url: `${base}/functions/v1/innovator-email`, key: requireServerEnv("EMAIL_FUNCTION_SECRET") };
+  const base = (serverEnv("SUPABASE_URL") ?? requireServerEnv("VITE_SUPABASE_URL")).replace(
+    /\/+$/,
+    "",
+  );
+  return {
+    url: `${base}/functions/v1/innovator-email`,
+    key: requireServerEnv("EMAIL_FUNCTION_SECRET"),
+  };
 }
 
-type EmailPayload =
+export type EmailPayload =
   | { kind: "otp"; to: string; firstName: string; code: string }
   | {
       kind: "profile_submitted";
@@ -21,22 +26,94 @@ type EmailPayload =
       amountFormatted: string;
       paymentUrl: string;
     }
-  | { kind: "mentor_welcome"; to: string; fullName: string; temporaryPassword: string; loginUrl: string };
+  | {
+      kind: "mentor_welcome";
+      to: string;
+      fullName: string;
+      temporaryPassword: string;
+      loginUrl: string;
+    };
 
-async function deliver(payload: EmailPayload): Promise<void> {
-  const { url, key } = await functionEndpoint();
+export type RegistrationEmailInput =
+  | {
+      recipientType: "participant";
+      innovatorId: string;
+      firstName: string;
+      email: string;
+      code: string;
+    }
+  | {
+      recipientType: "mentor";
+      mentorId: string;
+      fullName: string;
+      email: string;
+      temporaryPassword: string;
+      loginUrl?: string;
+    };
+
+export type EmailDeliveryDeps = {
+  endpoint?: () => Promise<{ url: string; key: string }>;
+  fetchImpl?: typeof fetch;
+  log?: (
+    innovatorId: string | null,
+    recipient: string,
+    kind: string,
+    status: "sent" | "failed",
+    error?: string,
+  ) => Promise<void>;
+  logger?: Pick<Console, "error">;
+};
+
+export type DeliveryError = Error & {
+  status?: number;
+  providerError?: string;
+};
+
+const SIX_DIGIT_CODE_ERROR = "A six-digit code is required.";
+const STALE_FUNCTION_MESSAGE =
+  "The email service is temporarily out of date. Please try again once it has been updated.";
+
+function safeClientError(kind: EmailPayload["kind"], status: number, providerError?: string): string {
+  if (kind !== "otp" && providerError?.includes(SIX_DIGIT_CODE_ERROR)) {
+    return STALE_FUNCTION_MESSAGE;
+  }
+  if (kind === "otp" && providerError === SIX_DIGIT_CODE_ERROR) {
+    return SIX_DIGIT_CODE_ERROR;
+  }
+  if (status === 401 || status === 403) {
+    return "The email service rejected the request configuration.";
+  }
+  if (status >= 500 || status === 0) {
+    return "The email service is temporarily unavailable. Please try again shortly.";
+  }
+  return "The email service could not accept this message. Please try again shortly.";
+}
+
+export async function deliverEmailPayload(
+  payload: EmailPayload,
+  deps: Pick<EmailDeliveryDeps, "endpoint" | "fetchImpl" | "logger"> = {},
+): Promise<void> {
+  const getEndpoint = deps.endpoint ?? functionEndpoint;
+  const fetchImpl = deps.fetchImpl ?? fetch;
+  const logger = deps.logger ?? console;
+  const { url, key } = await getEndpoint();
 
   let response: Response;
   try {
-    response = await fetch(url, {
+    response = await fetchImpl(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-foundry-key": key },
       body: JSON.stringify(payload),
     });
   } catch (error) {
-    throw new Error(
-      `We could not reach the email service. ${error instanceof Error ? error.message : ""}`.trim(),
-    );
+    logger.error("[email deliver] network failure", {
+      kind: payload.kind,
+      status: 0,
+      error: error instanceof Error ? error.message : "Unknown network error",
+    });
+    const failure: DeliveryError = new Error(safeClientError(payload.kind, 0));
+    failure.status = 0;
+    throw failure;
   }
 
   const text = await response.text();
@@ -48,7 +125,28 @@ async function deliver(payload: EmailPayload): Promise<void> {
   }
 
   if (!response.ok || body.ok === false) {
-    throw new Error(body.error ?? `The email service returned error ${response.status}.`);
+    const providerError = typeof body.error === "string" ? body.error.slice(0, 200) : undefined;
+    const isStaleMentorEndpoint =
+      payload.kind === "mentor_welcome" && Boolean(providerError?.includes(SIX_DIGIT_CODE_ERROR));
+
+    // Log status and diagnostic detail only — never recipient PII, codes, passwords, or secrets.
+    logger.error("[email deliver] provider rejected request", {
+      kind: payload.kind,
+      status: response.status,
+      providerError: providerError ?? `HTTP ${response.status}`,
+      ...(isStaleMentorEndpoint
+        ? {
+            hint: "Deployed Supabase edge function `innovator-email` is missing the `mentor_welcome` handler. Redeploy supabase/functions/innovator-email.",
+          }
+        : {}),
+    });
+
+    const failure: DeliveryError = new Error(
+      safeClientError(payload.kind, response.status, providerError),
+    );
+    failure.status = response.status;
+    if (providerError) failure.providerError = providerError;
+    throw failure;
   }
 }
 
@@ -56,16 +154,93 @@ async function logEmail(
   innovatorId: string | null,
   recipient: string,
   kind: string,
-  status: string,
+  status: "sent" | "failed",
   error?: string,
 ) {
   try {
+    const { query } = await import("./db.server");
     await query(
       "insert into innovator_emails (innovator_id, recipient, kind, status, error) values ($1, $2, $3, $4, $5)",
-      [innovatorId, recipient, kind, status, error ?? null],
+      [innovatorId, recipient, kind, status, error ? error.slice(0, 500) : null],
     );
   } catch (logError) {
-    console.error("[email log]", logError);
+    console.error("[email log]", {
+      kind,
+      status,
+      error: logError instanceof Error ? logError.message : "Unknown database error",
+    });
+  }
+}
+
+function buildRegistrationPayload(input: RegistrationEmailInput): {
+  innovatorId: string | null;
+  logKind: string;
+  errorPrefix: string;
+  payload: EmailPayload;
+} {
+  if (input.recipientType === "participant") {
+    const code = input.code.trim();
+    if (!/^\d{6}$/.test(code)) {
+      throw new Error(SIX_DIGIT_CODE_ERROR);
+    }
+    return {
+      innovatorId: input.innovatorId,
+      logKind: "email_verification",
+      errorPrefix: "We could not send the verification email.",
+      payload: {
+        kind: "otp",
+        to: input.email,
+        firstName: input.firstName,
+        code,
+      },
+    };
+  }
+
+  const fullName = input.fullName.trim();
+  const temporaryPassword = input.temporaryPassword;
+  const loginUrl = input.loginUrl ?? `${appUrl()}/mentor-login`;
+  if (!fullName || !temporaryPassword || !loginUrl) {
+    throw new Error("Missing mentor invitation details.");
+  }
+
+  return {
+    innovatorId: null,
+    logKind: "mentor_welcome",
+    errorPrefix: "We could not send the invitation email.",
+    payload: {
+      kind: "mentor_welcome",
+      to: input.email,
+      fullName,
+      temporaryPassword,
+      loginUrl,
+    },
+  };
+}
+
+/**
+ * Shared registration email sender for both participants (OTP) and mentors
+ * (account invitation with temporary password). Uses one provider endpoint and
+ * one audit-logging path.
+ */
+export async function sendRegistrationEmail(
+  input: RegistrationEmailInput,
+  deps: EmailDeliveryDeps = {},
+): Promise<void> {
+  const { innovatorId, logKind, errorPrefix, payload } = buildRegistrationPayload(input);
+  const recordLog = deps.log ?? logEmail;
+
+  try {
+    await deliverEmailPayload(payload, deps);
+    await recordLog(innovatorId, input.email, logKind, "sent");
+  } catch (error) {
+    const safeMessage =
+      error instanceof Error ? error.message : "The email service is temporarily unavailable.";
+    const logDetail =
+      error && typeof error === "object" && "providerError" in error && typeof error.providerError === "string"
+        ? error.providerError
+        : safeMessage;
+    await recordLog(innovatorId, input.email, logKind, "failed", logDetail);
+    throw new Error(`${errorPrefix} ${safeMessage}`);
   }
 }
 
@@ -75,19 +250,10 @@ export async function sendOtpEmail(options: {
   email: string;
   code: string;
 }): Promise<void> {
-  try {
-    await deliver({
-      kind: "otp",
-      to: options.email,
-      firstName: options.firstName,
-      code: options.code,
-    });
-    await logEmail(options.innovatorId, options.email, "email_verification", "sent");
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown email error";
-    await logEmail(options.innovatorId, options.email, "email_verification", "failed", message);
-    throw new Error(`We could not send the verification email. ${message}`);
-  }
+  return sendRegistrationEmail({
+    recipientType: "participant",
+    ...options,
+  });
 }
 
 export async function sendProfileSubmittedEmail(options: {
@@ -97,7 +263,7 @@ export async function sendProfileSubmittedEmail(options: {
   email: string;
 }): Promise<void> {
   try {
-    await deliver({
+    await deliverEmailPayload({
       kind: "profile_submitted",
       to: options.email,
       firstName: options.firstName,
@@ -120,24 +286,8 @@ export async function sendMentorWelcomeEmail(options: {
   email: string;
   temporaryPassword: string;
 }): Promise<void> {
-  try {
-    await deliver({
-      kind: "mentor_welcome",
-      to: options.email,
-      fullName: options.fullName,
-      temporaryPassword: options.temporaryPassword,
-      loginUrl: `${appUrl()}/mentor-login`,
-    });
-    try {
-      await query("insert into innovator_emails (innovator_id, recipient, kind, status) values (null, $1, $2, 'sent')", [options.email, "mentor_welcome"]);
-    } catch (logError) {
-      console.error("[mentor email log]", logError);
-    }
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Unknown email error";
-    try {
-      await query("insert into innovator_emails (innovator_id, recipient, kind, status, error) values (null, $1, $2, 'failed', $3)", [options.email, "mentor_welcome", message]);
-    } catch { /* email logging must not mask delivery errors */ }
-    throw new Error(`We could not send the invitation email. ${message}`);
-  }
+  return sendRegistrationEmail({
+    recipientType: "mentor",
+    ...options,
+  });
 }

@@ -75,8 +75,9 @@ Deno.serve(async (request) => {
 
   const firstName = (payload.firstName ?? "Innovator").trim();
 
+  const kind = payload.kind ?? "otp";
   let mail: { subject: string; html: string; text: string };
-  if (payload.kind === "profile_submitted") {
+  if (kind === "profile_submitted") {
     mail = renderProfileSubmittedEmail({
       firstName,
       lastName: (payload.lastName ?? "").trim(),
@@ -84,7 +85,7 @@ Deno.serve(async (request) => {
       amountFormatted: payload.amountFormatted ?? "₦15,000",
       paymentUrl: payload.paymentUrl ?? `${Deno.env.get("APP_URL") ?? ""}/payment`,
     });
-  } else if (payload.kind === "mentor_welcome") {
+  } else if (kind === "mentor_welcome") {
     if (!payload.fullName || !payload.temporaryPassword || !payload.loginUrl) {
       return json({ ok: false, error: "Missing mentor invitation details." }, 400);
     }
@@ -94,12 +95,14 @@ Deno.serve(async (request) => {
       temporaryPassword: payload.temporaryPassword,
       loginUrl: payload.loginUrl,
     });
-  } else {
+  } else if (kind === "otp") {
     const code = (payload.code ?? "").trim();
     if (!/^\d{6}$/.test(code)) {
       return json({ ok: false, error: "A six-digit code is required." }, 400);
     }
     mail = renderOtpEmail({ firstName, code, expiresInMinutes: 5 });
+  } else {
+    return json({ ok: false, error: "Unsupported email kind." }, 400);
   }
 
   const transporter = nodemailer.createTransport({
@@ -123,6 +126,10 @@ Deno.serve(async (request) => {
     });
     return json({ ok: true, messageId: info.messageId });
   } catch (error) {
-    return json({ ok: false, error: error instanceof Error ? error.message : String(error) }, 500);
+    console.error("[innovator-email] sendMail failed", {
+      kind,
+      error: error instanceof Error ? error.message : "Unknown SMTP error",
+    });
+    return json({ ok: false, error: "Email delivery failed." }, 500);
   }
 });

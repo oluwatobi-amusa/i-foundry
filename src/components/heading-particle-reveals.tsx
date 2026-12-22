@@ -10,7 +10,7 @@ export function HeadingParticleReveals() {
     if (!root) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (motion.matches) return;
-    const headings = [...root.querySelectorAll<HTMLElement>(":scope > section h2.section-heading")];
+    const headings = [...root.querySelectorAll<HTMLElement>(":scope > section .section-heading:not(#hero-title)")];
     const sections = [...root.querySelectorAll<HTMLElement>(":scope > section")];
     const originals = new Map(headings.map((heading) => [heading, heading.style.opacity]));
     const played = new Set<HTMLElement>();

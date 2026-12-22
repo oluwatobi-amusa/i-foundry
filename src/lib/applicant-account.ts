@@ -1,17 +1,17 @@
+import { APPLICANT_ACCOUNT_KEY } from "./participant-storage";
+
 export type ApplicantAccount = {
   fullName: string;
   email: string;
   phone: string;
 };
 
-const applicantAccountKey = "innovators-foundry-applicant";
-
 export function saveApplicantAccount(account: ApplicantAccount) {
-  window.sessionStorage.setItem(applicantAccountKey, JSON.stringify(account));
+  window.sessionStorage.setItem(APPLICANT_ACCOUNT_KEY, JSON.stringify(account));
 }
 
 export function getApplicantAccount(): ApplicantAccount | null {
-  const savedAccount = window.sessionStorage.getItem(applicantAccountKey);
+  const savedAccount = window.sessionStorage.getItem(APPLICANT_ACCOUNT_KEY);
   if (!savedAccount) return null;
 
   const parsed: unknown = JSON.parse(savedAccount);

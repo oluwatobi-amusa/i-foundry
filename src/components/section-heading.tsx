@@ -12,7 +12,7 @@ export function SectionHeading({
   return (
     <div className="flex flex-wrap items-end justify-between gap-8">
       <div>
-        <p className="story-label mb-4">
+        <p className="story-label mb-4 text-[13px]">
           {index} / {eyebrow}
         </p>
         <h2 className="max-w-3xl font-bold">{title}</h2>

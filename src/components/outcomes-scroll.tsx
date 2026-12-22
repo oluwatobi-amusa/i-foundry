@@ -1,60 +1,49 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import TiltStackScroll, { type TiltStackCard } from "@/components/ui/tilt-stack-scroll";
 
-/** Keeps the image motion and scroll reset local to the outcomes section. */
-export function OutcomesScroll() {
-  const anchor = useRef<HTMLSpanElement>(null);
+/**
+ * The "Potential, with proof" card stack. Scrolls with the section's own
+ * scroller and replays the entrance each time the section becomes active.
+ */
+export function OutcomesScroll({
+  cards,
+  header,
+  label,
+}: {
+  cards: TiltStackCard[];
+  header: ReactNode;
+  label: string;
+}) {
+  const anchor = useRef<HTMLDivElement>(null);
+  const [introKey, setIntroKey] = useState<number | null>(null);
+  const scroller = useCallback(
+    () => anchor.current?.closest<HTMLElement>(".section-scroll") ?? null,
+    [],
+  );
 
   useEffect(() => {
-    const section = anchor.current?.closest<HTMLElement>("#outcomes");
-    if (!section) return;
-    const scroller = section.querySelector<HTMLElement>(":scope > .section-scroll") ?? section;
-    const scenes = Array.from(section.querySelectorAll<HTMLElement>(".outcome-scene"));
-    const images = scenes.map((scene) => scene.querySelector<HTMLElement>(".outcome-scene-image"));
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let frame = 0;
-
-    function paint() {
-      frame = 0;
-      if (!section) return;
-      const viewport = scroller.getBoundingClientRect();
-      const offsets = scenes.map((scene) => {
-        const rect = scene.getBoundingClientRect();
-        const distance = viewport.top + scroller.clientHeight / 2 - (rect.top + rect.height / 2);
-        return reducedMotion.matches ? 0 : Math.max(-rect.height * 0.15, Math.min(rect.height * 0.15, distance * 0.2));
-      });
-      images.forEach((image, index) => {
-        if (image) image.style.transform = `translate3d(0, ${offsets[index]}px, 0)`;
-      });
-    }
-    function schedule() {
-      if (!frame) frame = requestAnimationFrame(paint);
-    }
-    function reset() {
-      schedule();
-    }
-
-    // Reset after the section is fully offscreen, including anchor and back navigation.
-    const resize = new ResizeObserver(schedule);
-    resize.observe(section);
-    scroller.addEventListener("scroll", schedule, { passive: true });
-    const root = section.closest(".foundry-home");
+    const section = anchor.current?.closest<HTMLElement>("section");
+    const root = section?.closest(".foundry-home");
+    if (!section || !root) return;
+    if (section.classList.contains("is-active-section")) setIntroKey(0);
     const activate = (event: Event) => {
-      if ((event as CustomEvent<{ id: string }>).detail?.id === "outcomes") reset();
-      else images.forEach((image) => image?.style.removeProperty("transform"));
+      if ((event as CustomEvent<{ id: string }>).detail?.id === section.id)
+        setIntroKey((key) => (key ?? 0) + 1);
     };
-    root?.addEventListener("landing-section-activate", activate);
-    reducedMotion.addEventListener("change", schedule);
-    reset();
-
-    return () => {
-      resize.disconnect();
-      scroller.removeEventListener("scroll", schedule);
-      root?.removeEventListener("landing-section-activate", activate);
-      reducedMotion.removeEventListener("change", schedule);
-      cancelAnimationFrame(frame);
-      images.forEach((image) => image?.style.removeProperty("transform"));
-    };
+    root.addEventListener("landing-section-activate", activate);
+    return () => root.removeEventListener("landing-section-activate", activate);
   }, []);
 
-  return <span ref={anchor} hidden aria-hidden="true" />;
+  return (
+    <div ref={anchor} className="outcomes-stack">
+      <TiltStackScroll
+        cards={cards}
+        header={header}
+        heading={label}
+        scroller={scroller}
+        introKey={introKey}
+        fadeEnter
+      />
+    </div>
+  );
 }

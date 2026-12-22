@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { SignOutButton } from "@/components/sign-out-button";
 import alexAvatar from "@/assets/Alex.png";
 import personalInformationAudio from "@/assets/audios/Welcome - personal information.mp3";
 import videoSubmissionAudio from "@/assets/audios/video submission.mp3";
@@ -96,10 +97,23 @@ const personalityQuestions = [
 
 const fieldClass = "h-12 rounded-lg border-border px-4 shadow-none";
 
+function profileDraftKey(profile: ProfileData) {
+  return JSON.stringify({
+    educationLevel: profile.educationLevel,
+    school: profile.school,
+    interest: profile.interest,
+    portfolioUrl: profile.portfolioUrl,
+    videoUrl: profile.videoUrl,
+    challengeAnswer: profile.challengeAnswer,
+    personalityAnswers: profile.personalityAnswers,
+  });
+}
+
 function ApplicationPage() {
   const navigate = useNavigate();
   const [activeStage, setActiveStage] = useState(0);
   const [profile, setProfile] = useState<ProfileData | null>(null);
+  const [savedProfile, setSavedProfile] = useState<ProfileData | null>(null);
   const [firstName, setFirstName] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
@@ -122,19 +136,23 @@ function ApplicationPage() {
         const result = await getRegistration();
         if (cancelled) return;
         if (!result.authenticated) {
-          await navigate({ to: "/sign-in" });
+          await navigate({ to: "/sign-in", replace: true });
           return;
         }
         if (!result.emailConfirmed) {
-          await navigate({ to: "/verify-email" });
+          await navigate({ to: "/verify-email", replace: true });
           return;
         }
         if (result.submitted || result.paymentStatus === "paid") {
-          await navigate({ to: result.paymentStatus === "paid" ? "/dashboard" : "/payment" });
+          await navigate({
+            to: result.paymentStatus === "paid" ? "/dashboard" : "/payment",
+            replace: true,
+          });
           return;
         }
         setFirstName(result.innovator?.firstName ?? "");
         setProfile(result.profile);
+        setSavedProfile(result.profile);
         setActiveStage(Math.min(result.profile.stepCompleted, stages.length - 1));
       } catch (loadError) {
         setError(loadError instanceof Error ? loadError.message : "We could not load your details.");
@@ -281,6 +299,7 @@ function ApplicationPage() {
         return;
       }
       setStatus("Saved.");
+      setSavedProfile(profile);
       setActiveStage((stage) => Math.min(stages.length - 1, stage + 1));
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : "We could not save your progress.");
@@ -290,12 +309,21 @@ function ApplicationPage() {
   }
 
   const progress = ((activeStage + 1) / stages.length) * 100;
+  const hasUnsavedChanges =
+    profile !== null &&
+    savedProfile !== null &&
+    profileDraftKey(profile) !== profileDraftKey(savedProfile);
 
   return (
     <section className="application-experience relative isolate min-h-[calc(100svh-92px)] overflow-hidden px-4 py-10 md:px-8 md:py-14">
       <div className="application-glow application-glow-one" aria-hidden="true" />
       <div className="application-glow application-glow-two" aria-hidden="true" />
       <div className="application-layout relative mx-auto max-w-[1440px]">
+        {!isLoading && profile && (
+          <div className="mb-4 flex justify-end">
+            <SignOutButton hasUnsavedChanges={hasUnsavedChanges} />
+          </div>
+        )}
         <div className="application-intro mb-8 max-w-3xl md:mb-10">
           <p className="application-eyebrow">
             Your application <span aria-hidden="true">/</span> 0{activeStage + 1} of 0
@@ -337,13 +365,7 @@ function ApplicationPage() {
               {stageAudio && (
                 <>
                   <div className="mt-3 flex items-center gap-1">
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="sm"
-                      className="application-audio-control rounded-full"
-                      onClick={toggleGuideAudio}
-                    >
+                    <Button type="button" onClick={toggleGuideAudio}>
                       {guideAudioStatus === "playing" ? <Pause /> : <Play />}
                       {guideAudioStatus === "playing"
                         ? "Pause"
@@ -352,13 +374,7 @@ function ApplicationPage() {
                           : "Play"}
                     </Button>
                     {(guideAudioStatus === "playing" || guideAudioStatus === "paused") && (
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        className="application-audio-control rounded-full"
-                        onClick={stopGuideAudio}
-                      >
+                      <Button type="button" onClick={stopGuideAudio}>
                         <Square />
                         Stop
                       </Button>
@@ -658,17 +674,15 @@ function ApplicationPage() {
               <div className="mt-8 flex items-center justify-between border-t border-border pt-6">
                 <Button
                   type="button"
-                  variant="outline"
                   onClick={() => {
                     setError("");
                     setActiveStage((stage) => Math.max(0, stage - 1));
                   }}
                   disabled={activeStage === 0}
-                  className="rounded-lg"
                 >
                   Back
                 </Button>
-                <Button type="button" onClick={goNext} disabled={isSaving} className="rounded-lg">
+                <Button type="button" onClick={goNext} disabled={isSaving}>
                   {isSaving && <Loader2 className="animate-spin" />}
                   {activeStage === stages.length - 1
                     ? "Continue to payment"

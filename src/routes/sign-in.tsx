@@ -1,14 +1,16 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import { AuthLayout } from "@/components/auth-layout";
 import { SectionLabel } from "@/components/home-story";
-import { PENDING_EMAIL_KEY } from "@/components/join-form";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useParticipantSession } from "@/hooks/use-participant-session";
 import { signInInnovator } from "@/lib/innovators.functions";
+import { PENDING_EMAIL_KEY } from "@/lib/participant-storage";
 import { seoHead } from "@/seo.config";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/sign-in")({
   head: () => seoHead("/sign-in"),
@@ -17,9 +19,25 @@ export const Route = createFileRoute("/sign-in")({
 
 function SignInPage() {
   const navigate = useNavigate();
+  const participantSession = useParticipantSession();
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (participantSession.status !== "authenticated") return;
+    void navigate({
+      to: participantSession.destination ?? "/application",
+      replace: true,
+    });
+  }, [navigate, participantSession.destination, participantSession.status]);
+
+  if (
+    participantSession.status === "loading" ||
+    participantSession.status === "authenticated"
+  ) {
+    return null;
+  }
 
   async function signIn(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -100,14 +118,10 @@ function SignInPage() {
             {message}
           </p>
         )}
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="story-button auth-submit cursor-pointer disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {isSubmitting && <Loader2 className="size-5 animate-spin" />}
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting && <Loader2 className="animate-spin" />}
           {isSubmitting ? "Signing in..." : "Sign in"}
-        </button>
+        </Button>
       </form>
 
       <p className="mt-6 text-center text-sm text-muted-foreground">

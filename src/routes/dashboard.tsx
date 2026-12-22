@@ -17,11 +17,11 @@ function DashboardLayout() {
   useEffect(() => {
     if (isPending) return;
     if (!data?.authenticated) {
-      void navigate({ to: "/sign-in" });
+      void navigate({ to: "/sign-in", replace: true });
       return;
     }
     if (data.paymentStatus !== "paid") {
-      void navigate({ to: "/payment" });
+      void navigate({ to: "/payment", replace: true });
     }
   }, [data, isPending, navigate]);
 

@@ -1,14 +1,14 @@
-import { Play } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import exposureVideo from "@/assets/Real people. Real problems.mp4";
-import brandPattern from "@/assets/Brand Pattern.svg";
+import tabletBg from "@/assets/tablet_bg.svg";
 import { usePreloadedVideo } from "@/components/preloaded-video";
+import VideoPlayer from "@/components/ui/video-player";
 
 export function ExposureVideo() {
-  const video = useRef<HTMLVideoElement>(null);
-  const [paused, setPaused] = useState(true);
+  const video = useRef<HTMLVideoElement | null>(null);
   const videoSource = usePreloadedVideo(exposureVideo);
 
+  // Pause when the visitor moves to another landing section.
   useEffect(() => {
     const root = video.current?.closest(".foundry-home");
     if (!root) return;
@@ -20,35 +20,16 @@ export function ExposureVideo() {
   }, []);
 
   return (
-    <div className="story-visual visual-exposure exposure-video-container">
-      <div className="exposure-video-frame" style={{ backgroundImage: `url("${brandPattern}")` }}>
-        <div className="exposure-video-player">
-          <video
-            ref={video}
-            src={videoSource}
-            controls
-            playsInline
-            preload="metadata"
-            aria-label="Real people. Real problems."
-            onPlay={() => setPaused(false)}
-            onPause={() => setPaused(true)}
-            onEnded={() => setPaused(true)}
-          />
-          {paused && (
-            <button
-              type="button"
-              className="exposure-play-button"
-              aria-label="Play Real people. Real problems. video"
-              onClick={() => {
-                if (!video.current) return;
-                video.current.muted = false;
-                void video.current.play().catch(() => setPaused(true));
-              }}
-            >
-              <Play size={28} fill="currentColor" aria-hidden="true" />
-            </button>
-          )}
-        </div>
+    <div className="exposure-video-container">
+      {/* tablet_bg.svg shows as a 5px border around the player. */}
+      <div className="exposure-video-frame" style={{ backgroundImage: `url("${tabletBg}")` }}>
+        {/* Concentric corners: frame radius 12px − 5px padding = 7px. */}
+        <VideoPlayer
+          ref={video}
+          src={videoSource}
+          label="Real people. Real problems."
+          className="mx-0 max-w-none rounded-[7px]"
+        />
       </div>
     </div>
   );

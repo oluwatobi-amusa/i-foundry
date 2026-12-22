@@ -1,9 +1,8 @@
-import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import {
   ClipboardList,
   FolderKanban,
   LayoutDashboard,
-  LogOut,
   Menu,
   Settings,
   User,
@@ -11,7 +10,7 @@ import {
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
-import { logoutInnovator } from "@/lib/innovators.functions";
+import { SignOutButton } from "@/components/sign-out-button";
 import logo from "@/assets/logo variants/Logo V2 light.png";
 
 const navigation = [
@@ -40,24 +39,12 @@ export function DashboardShell({
   email: string;
   children: ReactNode;
 }) {
-  const navigate = useNavigate();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const [menuOpen, setMenuOpen] = useState(false);
-  const [isSigningOut, setIsSigningOut] = useState(false);
 
   useEffect(() => {
     setMenuOpen(false);
   }, [pathname]);
-
-  async function signOut() {
-    setIsSigningOut(true);
-    try {
-      await logoutInnovator();
-      await navigate({ to: "/" });
-    } finally {
-      setIsSigningOut(false);
-    }
-  }
 
   const initials = `${firstName.charAt(0)}${fullName.split(" ").at(-1)?.charAt(0) ?? ""}`.toUpperCase();
 
@@ -103,15 +90,12 @@ export function DashboardShell({
       </nav>
 
       <div className="px-3 pb-6">
-        <button
-          type="button"
-          onClick={signOut}
-          disabled={isSigningOut}
-          className="flex w-full items-center gap-3 rounded-lg px-4 py-3 text-sm font-semibold text-[#B7BEC7] hover:bg-white/5 hover:text-[#F2EFE8] disabled:opacity-60"
-        >
-          <LogOut className="size-4" />
-          {isSigningOut ? "Signing out..." : "Log out"}
-        </button>
+        <SignOutButton
+          label="Log out"
+          showIcon
+          wrapperClassName="w-full items-start"
+          errorClassName="px-4 text-xs"
+        />
       </div>
     </div>
   );
@@ -181,16 +165,12 @@ export function DashboardShell({
                   <User className="size-4" />
                   Profile
                 </Link>
-                <button
-                  type="button"
+                <SignOutButton
+                  label="Logout"
+                  showIcon
                   role="menuitem"
-                  onClick={signOut}
-                  disabled={isSigningOut}
-                  className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-destructive hover:bg-muted disabled:opacity-60"
-                >
-                  <LogOut className="size-4" />
-                  Logout
-                </button>
+                  wrapperClassName="w-full items-start"
+                />
               </div>
             </div>
           </div>

@@ -2,6 +2,7 @@ import { Link, createFileRoute } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { SectionHeading } from "@/components/section-heading";
 import { seoHead } from "@/seo.config";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/programme")({
   head: () => seoHead("/programme"),
@@ -119,9 +120,9 @@ function ProgrammePage() {
             <p className="eyebrow">Eligibility</p>
             <h2 className="mt-3 font-display text-3xl font-bold">Ambitious. Bright. Aged 13–25.</h2>
           </div>
-          <Link to="/join" className="story-button mt-8 shrink-0 md:mt-0">
-            Register interest
-          </Link>
+          <Button asChild className="mt-8 shrink-0 md:mt-0">
+            <Link to="/join">Register interest</Link>
+          </Button>
         </div>
       </section>
     </div>
