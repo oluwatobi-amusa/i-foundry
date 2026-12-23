@@ -51,7 +51,8 @@ const CustomSlider = ({
       onKeyDown={(e) => {
         const step = e.shiftKey ? 10 : 5;
         if (e.key === "ArrowRight" || e.key === "ArrowUp") onChange(Math.min(value + step, 100));
-        else if (e.key === "ArrowLeft" || e.key === "ArrowDown") onChange(Math.max(value - step, 0));
+        else if (e.key === "ArrowLeft" || e.key === "ArrowDown")
+          onChange(Math.max(value - step, 0));
         else if (e.key === "Home") onChange(0);
         else if (e.key === "End") onChange(100);
         else return;
@@ -87,13 +88,12 @@ const VideoPlayer = forwardRef<HTMLVideoElement | null, VideoPlayerProps>(functi
   const [volume, setVolume] = useState(1);
   const [progress, setProgress] = useState(0);
   const [isMuted, setIsMuted] = useState(false);
-  const [playbackSpeed, setPlaybackSpeed] = useState(1);
   const [hovered, setHovered] = useState(false);
   const [focused, setFocused] = useState(false);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  // Controls show on hover, while focus is inside, and whenever the video is paused (touch screens can't hover).
-  const showControls = hovered || focused || !isPlaying;
+  // Controls show only on hover (plus keyboard focus inside, so keyboard users can reach them).
+  const showControls = hovered || focused;
 
   const togglePlay = () => {
     const video = videoRef.current;
@@ -144,13 +144,6 @@ const VideoPlayer = forwardRef<HTMLVideoElement | null, VideoPlayerProps>(functi
     }
   };
 
-  const setSpeed = (speed: number) => {
-    if (videoRef.current) {
-      videoRef.current.playbackRate = speed;
-      setPlaybackSpeed(speed);
-    }
-  };
-
   return (
     <motion.div
       className={cn(
@@ -162,7 +155,10 @@ const VideoPlayer = forwardRef<HTMLVideoElement | null, VideoPlayerProps>(functi
       transition={{ duration: 0.5 }}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
+      onFocus={(e) => {
+        // Mouse clicks on a control should not pin the controls open after the pointer leaves.
+        if (e.target.matches(":focus-visible")) setFocused(true);
+      }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
       }}
@@ -176,7 +172,12 @@ const VideoPlayer = forwardRef<HTMLVideoElement | null, VideoPlayerProps>(functi
         aria-label={label}
         onClick={togglePlay}
         onTimeUpdate={handleTimeUpdate}
-        onLoadedMetadata={handleTimeUpdate}
+        onLoadedMetadata={(e) => {
+          // Always play at normal speed.
+          e.currentTarget.defaultPlaybackRate = 1;
+          e.currentTarget.playbackRate = 1;
+          handleTimeUpdate();
+        }}
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
         onEnded={() => setIsPlaying(false)}
@@ -234,24 +235,13 @@ const VideoPlayer = forwardRef<HTMLVideoElement | null, VideoPlayerProps>(functi
                   </motion.div>
 
                   <div className="hidden w-24 sm:block">
-                    <CustomSlider value={volume * 100} onChange={handleVolumeChange} label="Volume" />
+                    <CustomSlider
+                      value={volume * 100}
+                      onChange={handleVolumeChange}
+                      label="Volume"
+                    />
                   </div>
                 </div>
-              </div>
-
-              <div className="flex items-center gap-1 sm:gap-2" role="group" aria-label="Playback speed">
-                {[0.5, 1, 1.5, 2].map((speed) => (
-                  <motion.div whileHover={{ scale: 1.1 }} whileTap={{ scale: 0.9 }} key={speed}>
-                    <button
-                      type="button"
-                      onClick={() => setSpeed(speed)}
-                      aria-pressed={playbackSpeed === speed}
-                      className={cn(controlClass, playbackSpeed === speed && "bg-[#111111d1]")}
-                    >
-                      {speed}x
-                    </button>
-                  </motion.div>
-                ))}
               </div>
             </div>
           </motion.div>

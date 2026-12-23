@@ -1344,22 +1344,22 @@ img {
 .section-intro > p {
   max-width: 370px;
 }
+/* Breathable top/bottom space on top of the shared section padding; grows and scrolls
+   (keeping that space) when content is taller than the viewport. */
 .future-section .section-scroll > .story-container {
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  height: 100%;
-  min-height: 0;
-  gap: clamp(20px, 4vh, 40px);
+  justify-content: safe center;
+  min-height: 100%;
+  padding-block: clamp(24px, 6vh, 64px);
+  gap: clamp(32px, 5vh, 56px);
 }
 .future-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 32px;
-}
-.future-header .section-heading {
-  padding-top: clamp(12px, 2vh, 24px);
 }
 .future-grid {
   display: flex;
@@ -1402,9 +1402,6 @@ img {
 .future-intro {
   flex: 1;
 }
-.future-intro p:not(.section-heading) {
-  margin-top: 12px;
-}
 .future-field .story-visual {
   flex: 0 0 auto;
   min-height: 0;
@@ -1418,20 +1415,99 @@ img {
 .future-field .story-visual figcaption {
   display: none;
 }
-.future-field > div {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding-top: 16px;
+/* Image card: full-bleed photo, progressive blur + navy fade along the bottom,
+   label (orange index + white title) sitting directly on the image, bottom-left. */
+.future-field {
+  --field-radius: 16px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--field-radius);
+  background: #0a1728;
+  box-shadow: none;
 }
-.future-field h3 {
-  font-size: 17px;
-  flex: 1;
-  letter-spacing: -0.02em;
+.future-field .story-visual {
+  border-radius: 0;
+  background: #0a1728;
+}
+.future-field .story-visual img {
+  transform: scale(1.001);
+  transition: transform 500ms linear;
+}
+/* Progressive blur: strongest at the bottom edge, fading out ~45% up. */
+.future-field::before,
+.future-field::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 48%;
+  pointer-events: none;
+  z-index: 1;
+}
+.future-field::before {
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  -webkit-mask-image: linear-gradient(to top, #000 30%, transparent);
+  mask-image: linear-gradient(to top, #000 30%, transparent);
+}
+.future-field::after {
+  background: linear-gradient(
+    to top,
+    rgb(6 14 26 / 78%) 0%,
+    rgb(6 14 26 / 45%) 40%,
+    rgb(6 14 26 / 0%) 100%
+  );
+  transition: opacity 500ms ease;
+}
+.future-field > div {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  padding: 24px;
+  color: #ffffff;
+  text-shadow: none;
 }
 .future-field > div > span {
-  font-size: 12px;
-  color: #505d69;
+  font-family: var(--font-display);
+  /* text-xs */
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  color: #fe890d;
+}
+/* Field name (a <p>): beat the global `.story-paper p` muted grey + max-width. */
+.foundry-home .future-section .future-field > div > p:not(.story-label):not(.section-heading),
+.foundry-home .future-field h3 {
+  margin: 0;
+  max-width: none;
+  font-family: var(--font-display);
+  /* text-sm — paired with the text-xs index */
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #ffffff;
+}
+@media (hover: hover) {
+  .future-field:hover .story-visual img {
+    transform: scale(1.05);
+  }
+  .future-field:hover::after {
+    opacity: 0.85;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .future-field .story-visual img,
+  .future-field::after {
+    transition: none;
+  }
 }
 .visual-field-1,
 .visual-field-5 {
@@ -1455,57 +1531,275 @@ img {
 .visual-field-5 .art-orbit {
   border-radius: 24px;
 }
+/* ---------- 04 / From idea → reality: copy column + step accordion ---------- */
 #build {
-  display: flex;
-  align-items: center;
+  --build-orange: #fe890d;
+  --build-navy: #0a1728;
+  --build-rule: rgb(10 23 40 / 28%);
+  --build-ease: cubic-bezier(0.65, 0, 0.35, 1);
 }
-.build-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 40px;
-  margin-bottom: 48px;
+/* Full-bleed: the accordion runs edge to edge and top to bottom. */
+.home-scroll-content > .foundry-home > #build > .section-scroll {
+  display: block;
+  padding: 0;
+}
+.build-layout {
+  display: grid;
+  grid-template-columns: minmax(300px, 34%) minmax(0, 1fr);
+  min-height: 100%;
 }
 .build-copy {
-  max-width: 370px;
+  align-self: center;
+  max-width: 420px;
+  padding: var(--section-pad-y) clamp(24px, 3vw, 40px) var(--section-pad-y) 50px;
 }
-.build-copy > p:not(.section-heading) {
-  margin-top: 20px;
+.build-copy > p.text-sm {
+  margin-top: 12px;
 }
-.build-path {
-  display: grid;
-  grid-template-columns: repeat(5, max-content);
-  justify-content: space-between;
-  gap: 24px;
+#build .build-footnote {
+  margin-top: 24px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.5;
+  color: #ffffff;
+}
+
+.build-accordion {
+  display: flex;
+  min-height: 100%;
   margin: 0;
   padding: 0;
   list-style: none;
+  --build-strip: clamp(64px, 7.2vw, 110px);
+  --build-parallax-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Lets each photo size itself to the fully-open panel width (100cqw). */
+  container-type: inline-size;
 }
-.build-path li {
-  display: grid;
-  align-content: start;
-  justify-items: center;
-  text-align: center;
-  gap: 16px;
-  padding: 24px 0;
+.build-step {
+  flex: 0 0 var(--build-strip);
+  min-width: 0;
+  overflow: hidden;
+  background: var(--build-orange);
+  color: var(--build-navy);
+  border-left: 1px solid var(--build-rule);
+  /* Slower, eased widen so it moves in step with the photo's parallax settle. */
+  transition:
+    flex-grow 900ms var(--build-parallax-ease),
+    background-color 400ms ease !important;
 }
-.build-step-icon {
-  display: block;
-  width: 100px;
-  height: 100px;
-  object-fit: contain;
+.build-step:first-child {
+  border-left: 0;
 }
-.build-path .build-step-number {
-  color: #fe890d;
-  font-size: 13px;
+.build-step.is-open {
+  flex-grow: 1;
+  background: var(--build-navy);
+  color: #ffffff;
+  border-left-color: transparent;
+}
+.build-step-trigger {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 28px 0 30px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.build-step.is-open .build-step-trigger {
+  cursor: default;
+  padding: 28px clamp(20px, 2.2vw, 32px) clamp(28px, 4vh, 44px);
+}
+.build-step-trigger:focus-visible {
+  outline: 2px solid var(--build-navy);
+  outline-offset: -6px;
+}
+.build-step.is-open .build-step-trigger:focus-visible {
+  outline-color: var(--build-orange);
+}
+.build-step-number {
+  align-self: center;
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+/* Collapsed: title reads bottom-to-top at the foot of the strip. */
+.build-step-title {
+  margin-top: auto;
+  font-family: var(--font-display);
+  font-size: clamp(22px, 2vw, 30px);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
   align-self: center;
 }
-.build-path h3 {
-  font-size: 22px;
+.build-step-description {
+  display: none;
 }
-@media (max-width: 379px) {
-  #build .build-path {
+/* Photo stays mounted in every step so it can animate in/out. It is sized to the
+   fully-open panel width and centred, so as the panel widens it is unveiled from the
+   middle out while it settles from a zoomed, drifted position — a parallax reveal
+   instead of a cut. */
+.build-step-image {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: -2;
+  width: calc(100cqw - 4 * var(--build-strip));
+  max-width: none;
+  height: 100%;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: center 30%;
+  opacity: 0;
+  transform: translate3d(-42%, 0, 0) scale(1.18);
+  transition:
+    opacity 500ms ease,
+    transform 1100ms var(--build-parallax-ease) !important;
+  will-change: transform, opacity;
+  pointer-events: none;
+}
+.build-step.is-open .build-step-image {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+  transition:
+    opacity 700ms ease 80ms,
+    transform 1100ms var(--build-parallax-ease) !important;
+}
+.build-step-trigger::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(to top, rgb(10 23 40 / 82%) 0%, rgb(10 23 40 / 35%) 38%, rgb(10 23 40 / 0%) 62%),
+    linear-gradient(to bottom, rgb(10 23 40 / 35%), rgb(10 23 40 / 0%) 18%);
+  opacity: 0;
+  transition: opacity 500ms ease !important;
+  pointer-events: none;
+}
+.build-step.is-open .build-step-trigger::after {
+  opacity: 1;
+}
+.build-step.is-open .build-step-number {
+  align-self: flex-start;
+}
+.build-step.is-open .build-step-title {
+  writing-mode: horizontal-tb;
+  transform: none;
+  align-self: flex-start;
+  /* text-4xl font-normal */
+  font-size: 2.25rem;
+  line-height: 2.5rem;
+  font-weight: 400;
+  letter-spacing: normal;
+  color: #ffffff;
+  animation: build-reveal 500ms 200ms var(--build-ease) both !important;
+}
+.build-step.is-open .build-step-description {
+  display: block;
+  margin-top: 5px;
+  font-size: clamp(14px, 1.1vw, 17px);
+  font-weight: 500;
+  line-height: 1.4;
+  white-space: nowrap;
+  color: #ffffff;
+  animation: build-reveal 500ms 300ms var(--build-ease) both !important;
+}
+@keyframes build-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (hover: hover) {
+  .build-step:not(.is-open):hover {
+    background: #ff9a2e;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .build-step,
+  .build-step-image,
+  .build-step.is-open .build-step-image,
+  .build-step-trigger::after {
+    transition: none !important;
+  }
+  .build-step.is-open .build-step-title,
+  .build-step.is-open .build-step-description {
+    animation: none !important;
+  }
+}
+
+/* Mobile: copy on top, steps stacked as rows; the open step becomes a photo panel. */
+@media (max-width: 767px) {
+  .build-layout {
     grid-template-columns: 1fr;
+  }
+  .build-copy {
+    max-width: none;
+    padding: var(--section-pad-y) 20px 28px;
+  }
+  .build-accordion {
+    flex-direction: column;
+    min-height: 0;
+  }
+  .build-step {
+    flex: none;
+    border-left: 0;
+    border-top: 1px solid var(--build-rule);
+    transition: background-color 300ms ease !important;
+  }
+  .build-step:first-child,
+  .build-step.is-open {
+    border-top-color: transparent;
+  }
+  .build-step-trigger {
+    flex-direction: row;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 20px;
+  }
+  .build-step-title {
+    margin-top: 0;
+    writing-mode: horizontal-tb;
+    transform: none;
+    font-size: 17px;
+  }
+  .build-step.is-open .build-step-trigger {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    min-height: 320px;
+    padding: 20px;
+  }
+  .build-step.is-open .build-step-title {
+    margin-top: auto;
+  }
+  /* Stacked rows: photo spans the row; settle from a slight zoom + lift. */
+  .build-step-image {
+    left: 0;
+    width: 100%;
+    transform: translate3d(0, 8%, 0) scale(1.14);
+  }
+  .build-step.is-open .build-step-image {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  .build-step.is-open .build-step-description {
+    white-space: normal;
+    margin-top: 5px;
   }
 }
 .visual-product {
@@ -1521,54 +1815,135 @@ img {
   top: 20%;
   transform: rotate(-7deg);
 }
-.build-footnote {
-  margin-top: 30px;
-  font-size: 14px;
-  text-align: left;
+/* ---------- 05 / More than a new skill: giant identity + tab row ---------- */
+.foundry-home > #transformation {
+  --identity-ink: #0a1728;
+  background: #fe890d;
+  color: var(--identity-ink);
 }
-.transformation-section {
+.foundry-home > #transformation > .section-scroll {
+  align-items: stretch;
+}
+.identity-stage {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+#transformation .story-label {
+  color: var(--identity-ink);
+}
+.foundry-home #transformation .section-heading {
+  color: var(--identity-ink);
+}
+.identity-feature {
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  padding-block: clamp(24px, 5vh, 56px) clamp(16px, 2.5vh, 28px);
+}
+.foundry-home #transformation .identity-name {
+  margin: 0;
+  max-width: none;
+  font-family: var(--font-display);
+  font-size: clamp(88px, 14vw, 220px);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  color: var(--identity-ink);
+  animation: identity-rise 600ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+.foundry-home #transformation .identity-copy {
+  flex-shrink: 0;
+  max-width: 13em;
+  margin: 0 clamp(0px, 4vw, 80px) clamp(8px, 2vh, 24px) 0;
+  font-size: clamp(16px, 1.4vw, 20px);
+  line-height: 1.4;
+  color: var(--identity-ink);
+  animation: identity-rise 600ms 90ms cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+@keyframes identity-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.identity-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+}
+.identity-tab {
   display: flex;
   align-items: center;
+  gap: 14px;
+  padding: 22px 0 4px;
+  border: 0;
+  border-top: 1px solid rgb(10 23 40 / 70%);
+  background: none;
+  color: rgb(10 23 40 / 78%);
+  font: inherit;
+  font-size: 17px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 250ms ease,
+    color 250ms ease !important;
 }
-.identity-path {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 40px;
-  margin-block: 48px;
-}
-.identity-path li {
-  position: relative;
-}
-.identity-path li:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  height: 2px;
-  background: var(--border);
-  width: calc(100% + 40px);
-  left: 0;
-  top: 27px;
-}
-.identity-node {
-  position: relative;
-  z-index: 1;
-  width: 56px;
-  height: 56px;
-  display: grid;
-  place-items: center;
-  background: var(--background);
-  border: 2px solid #fe890d;
-  border-radius: 50%;
-  color: var(--foreground);
-  font-size: 14px;
+.identity-tab[aria-selected="true"] {
+  border-top: 6px solid var(--identity-ink);
+  padding-top: 17px;
+  color: var(--identity-ink);
   font-weight: 700;
 }
-.identity-path h3 {
-  margin-block: 26px 12px;
+.identity-tab:focus-visible {
+  outline: 2px solid var(--identity-ink);
+  outline-offset: 4px;
 }
-.identity-path p {
-  color: var(--muted-foreground);
+@media (hover: hover) {
+  .identity-tab:not([aria-selected="true"]):hover {
+    color: var(--identity-ink);
+    border-top-color: var(--identity-ink);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .foundry-home #transformation .identity-name,
+  .foundry-home #transformation .identity-copy {
+    animation: none !important;
+  }
+}
+@media (max-width: 767px) {
+  .identity-feature {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 24px;
+    padding-block: 40px 28px;
+  }
+  .foundry-home #transformation .identity-name {
+    font-size: clamp(64px, 21vw, 110px);
+  }
+  .foundry-home #transformation .identity-copy {
+    margin: 0;
+    font-size: 18px;
+  }
+  .identity-tabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 14px;
+  }
+  .identity-tab {
+    font-size: 15px;
+    padding: 18px 0 18px;
+  }
+  .identity-tab[aria-selected="true"] {
+    padding-top: 13px;
+  }
 }
 .foundry-home > #outcomes {
   background: #0a1728;
@@ -1931,22 +2306,66 @@ img {
   color: var(--muted-foreground);
   padding-bottom: 24px;
 }
+/* ---------- Your move: heading + dashed outline line, copy + CTA row ---------- */
 .final-story {
-  text-align: center;
   position: relative;
+  text-align: left;
+  /* Faint blueprint grid. */
+  background-color: #0a1728;
+  background-image:
+    linear-gradient(to right, rgb(242 239 232 / 5%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(242 239 232 / 5%) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: -1px -1px;
 }
-.final-story > div > svg {
-  color: #fe890d;
-  margin: 0 auto 24px;
+.final-stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 48px;
+  min-height: 100%;
 }
-.final-story .story-label {
-  margin-inline: auto;
+/* "Ready to build what comes next?" reads as one sentence: both lines share one
+   size (~96px on desktop), scaling with the viewport so the outlined line always
+   fits on a single line. Only the size (and the leading it needs) changes here. */
+.foundry-home .final-story .section-heading {
+  font-size: clamp(34px, 9vw, 96px);
+  line-height: 1.1;
 }
-.final-story h2:not(.section-heading) {
-  font-size: clamp(36px, 4.5vw, 56px);
+.final-outline {
+  display: block;
+  width: 100%;
+  height: 1.2em;
+  overflow: visible;
 }
-.final-story p:not(.story-label):not(.section-heading) {
-  margin: 0 auto 32px;
+/* Heavier letterforms give the outline room; a very faint fill just hints at the shapes. */
+.final-outline text {
+  font: inherit;
+  font-weight: 700;
+  fill: rgb(254 137 13 / 8%);
+  stroke: #fe890d;
+  stroke-width: 2px;
+  stroke-dasharray: 7 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  paint-order: stroke fill;
+}
+.final-outline .final-guide {
+  stroke: rgb(242 239 232 / 35%);
+  stroke-width: 1px;
+  stroke-dasharray: 1 4;
+}
+.final-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px 40px;
+  flex-wrap: wrap;
+}
+.foundry-home .final-story .final-actions p:not(.story-label):not(.section-heading) {
+  margin: 0;
+  max-width: 560px;
+  color: #d6dbe1;
 }
 .final-note {
   display: block;
@@ -1963,12 +2382,6 @@ img {
   .outcome-block,
   .faq-grid {
     gap: 40px;
-  }
-  .identity-path {
-    gap: 24px;
-  }
-  .identity-path li:not(:last-child)::after {
-    width: calc(100% + 24px);
   }
 }
 @media (max-width: 767px) {
@@ -2078,50 +2491,6 @@ img {
   .future-field h3 {
     font-size: 16px;
   }
-  .future-field > div {
-    align-items: start;
-  }
-  .future-field > div > span {
-    padding-top: 3px;
-  }
-  .build-path {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 16px;
-  }
-  .build-header {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 24px;
-    margin-bottom: 24px;
-  }
-  .build-footnote {
-    margin-left: 0;
-  }
-  .identity-path {
-    grid-template-columns: 1fr;
-    gap: 32px;
-  }
-  .identity-path li {
-    padding-left: 80px;
-    min-height: 100px;
-  }
-  .identity-node {
-    position: absolute;
-    left: 0;
-    top: 0;
-  }
-  .identity-path h3 {
-    margin-block: 0 8px;
-  }
-  .identity-path li:not(:last-child)::after {
-    width: 2px;
-    height: calc(100% + 32px);
-    left: 27px;
-    top: 0;
-  }
-  .identity-path p {
-    max-width: 280px;
-  }
   .outcome-list {
     gap: 40px;
   }
@@ -2149,8 +2518,6 @@ img {
   .faq-grid {
     grid-template-columns: 1fr;
     gap: 16px;
-  }
-  .final-story {
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2485,7 +2852,6 @@ img {
   display: flex;
   align-items: safe center;
 }
-.home-scroll-content > .foundry-home > #build > .section-scroll,
 .home-scroll-content > .foundry-home > #exposure > .section-scroll,
 .home-scroll-content > .foundry-home > #mindset > .section-scroll {
   display: flex;
@@ -2724,5 +3090,157 @@ img {
 @media (max-width: 767px) {
   .home-scroll-content > .foundry-home > #hero > .section-scroll {
     align-items: flex-end;
+  }
+}
+
+/* ---------- Sign in / sign up: astronaut split layout ---------- */
+.auth-split {
+  --auth-navy: #0a1728;
+  --field-label-gap: 10px;
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  background: var(--auth-navy);
+  color: #f2efe8;
+}
+.auth-split-art {
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: -1;
+  height: clamp(340px, 62vw, 560px);
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  /* Fade the artwork into the navy below it. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 45%, transparent 100%);
+}
+.auth-split-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: 50% 18%;
+}
+.auth-split-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  padding: calc(24px + env(safe-area-inset-top)) 24px calc(40px + env(safe-area-inset-bottom));
+  box-sizing: border-box;
+}
+.auth-split-logo {
+  display: inline-flex;
+  align-self: flex-start;
+}
+.auth-split-logo img {
+  display: block;
+  height: 40px;
+  width: auto;
+  border-radius: 0;
+  object-fit: contain;
+}
+.auth-split-body {
+  width: 100%;
+  max-width: 440px;
+  padding-top: clamp(200px, 52vw, 400px);
+}
+.auth-split-head {
+  margin-bottom: 28px;
+}
+.auth-split-title {
+  margin-top: 6px;
+  font-family: var(--font-display);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+  color: #f2efe8;
+}
+.auth-split label {
+  font-size: 15px;
+  font-weight: 500;
+  color: #f2efe8;
+}
+.auth-split input:not([type="checkbox"]):not([type="radio"]) {
+  height: 52px;
+  border: 1px solid rgb(242 239 232 / 32%);
+  border-radius: 8px;
+  background: transparent;
+  color: #f2efe8;
+}
+.auth-split input:not([type="checkbox"]):not([type="radio"]):focus-visible {
+  border-color: #fe890d;
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(254 137 13 / 25%);
+}
+.auth-split-form {
+  gap: 22px;
+}
+.auth-split-switch {
+  margin-top: 40px;
+  font-size: 15px;
+  line-height: 1.5;
+  color: #d6dbe1;
+}
+.auth-split-switch a {
+  display: block;
+  width: fit-content;
+  font-weight: 600;
+  color: #fe890d;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.auth-split-switch a:hover {
+  color: #ff9a2e;
+}
+@media (min-width: 640px) {
+  .auth-split-switch a {
+    display: inline;
+  }
+}
+@media (min-width: 768px) {
+  .auth-split-panel {
+    padding-inline: 48px;
+  }
+  .auth-split-title {
+    font-size: 40px;
+  }
+}
+/* Desktop: artwork fills the left of the screen and fades out to the right. */
+@media (min-width: 1024px) {
+  .auth-split {
+    --auth-art-width: 64%;
+    --auth-panel-start: 61.5%;
+    --auth-panel-width: 440px;
+  }
+  .auth-split-wide {
+    --auth-art-width: 56%;
+    --auth-panel-start: 50%;
+    --auth-panel-width: 620px;
+  }
+  .auth-split-art {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: var(--auth-art-width);
+    height: 100dvh;
+    -webkit-mask-image: linear-gradient(to right, #000 62%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 62%, transparent 100%);
+  }
+  .auth-split-art img {
+    object-position: 42% 20%;
+  }
+  .auth-split-panel {
+    margin-left: var(--auth-panel-start);
+    padding: 48px 48px 48px 0;
+  }
+  .auth-split-body {
+    max-width: var(--auth-panel-width);
+    margin-block: auto;
+    padding-top: 40px;
+  }
+  .auth-split-switch {
+    margin-top: 48px;
   }
 }

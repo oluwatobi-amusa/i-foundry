@@ -2,7 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 
-import { AuthLayout } from "@/components/auth-layout";
+import { AuthSplitLayout } from "@/components/auth-split-layout";
 import { SectionLabel } from "@/components/home-story";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -32,10 +32,7 @@ function SignInPage() {
     });
   }, [navigate, participantSession.destination, participantSession.status]);
 
-  if (
-    participantSession.status === "loading" ||
-    participantSession.status === "authenticated"
-  ) {
+  if (participantSession.status === "loading" || participantSession.status === "authenticated") {
     return null;
   }
 
@@ -77,15 +74,16 @@ function SignInPage() {
   }
 
   return (
-    <AuthLayout fullViewport backgroundVariant="responsive">
-      <div className="mb-7">
+    <AuthSplitLayout>
+      <div className="auth-split-head">
         <SectionLabel>Welcome back</SectionLabel>
-        <h1 className="mt-2 font-display text-2xl font-bold tracking-[-0.035em]">
-          Sign in to continue your registration.
+        <h1 className="auth-split-title">
+          Sign in to continue <br className="hidden sm:block" />
+          your registration.
         </h1>
       </div>
 
-      <form onSubmit={signIn} className="mt-8 grid grid-cols-1 gap-5">
+      <form onSubmit={signIn} className="auth-split-form grid grid-cols-1 gap-5">
         <div>
           <Label htmlFor="email">Email address</Label>
           <Input
@@ -118,18 +116,15 @@ function SignInPage() {
             {message}
           </p>
         )}
-        <Button type="submit" disabled={isSubmitting}>
+        <Button type="submit" disabled={isSubmitting} className="justify-self-start">
           {isSubmitting && <Loader2 className="animate-spin" />}
           {isSubmitting ? "Signing in..." : "Sign in"}
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-muted-foreground">
-        New to Innovators Foundry?{" "}
-        <Link to="/join" className="font-semibold text-primary underline-offset-4 hover:underline">
-          Create an account
-        </Link>
+      <p className="auth-split-switch">
+        New to Innovators Foundry? <Link to="/join">Create an account</Link>
       </p>
-    </AuthLayout>
+    </AuthSplitLayout>
   );
 }

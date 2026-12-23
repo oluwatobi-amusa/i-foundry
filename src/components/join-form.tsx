@@ -90,16 +90,14 @@ export function JoinForm() {
 
   return (
     <>
-      <div className="mb-7">
+      <div className="auth-split-head">
         <SectionLabel>Create your account</SectionLabel>
-        <h1 className="mt-2 font-display text-2xl font-bold tracking-[-0.035em]">
-          Your next version starts here.
-        </h1>
+        <h1 className="auth-split-title">Your next version starts here.</h1>
       </div>
 
       <form
         onSubmit={createAccount}
-        className="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 lg:grid-cols-3"
+        className="auth-split-form grid grid-cols-1 items-start gap-5 sm:grid-cols-2"
       >
         <div>
           <Label htmlFor="firstName">First name</Label>
@@ -149,7 +147,7 @@ export function JoinForm() {
             className={fieldClass}
           />
         </div>
-        <div className="sm:col-span-2 lg:col-span-2">
+        <div className="sm:col-span-2">
           <Label htmlFor="address">Address</Label>
           <Input
             id="address"
@@ -219,7 +217,7 @@ export function JoinForm() {
           )}
         </div>
 
-        <div className="sm:col-span-2 lg:col-span-3" aria-live="polite">
+        <div className="sm:col-span-2" aria-live="polite">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">
             Password checklist
           </p>
@@ -250,10 +248,7 @@ export function JoinForm() {
         </div>
 
         {error && (
-          <p
-            role="alert"
-            className="sm:col-span-2 lg:col-span-3 text-sm leading-5 text-destructive"
-          >
+          <p role="alert" className="sm:col-span-2 text-sm leading-5 text-destructive">
             {error}
           </p>
         )}
@@ -261,20 +256,14 @@ export function JoinForm() {
         <Button
           type="submit"
           disabled={isSubmitting || !passwordValid || !confirmValid}
-          className="mt-1 sm:col-span-2 lg:col-span-3"
+          className="mt-1 justify-self-start sm:col-span-2"
         >
           {isSubmitting ? "Creating account..." : "Create account"}
         </Button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-muted-foreground">
-        Already have an account?{" "}
-        <Link
-          to="/sign-in"
-          className="font-semibold text-primary underline-offset-4 hover:underline"
-        >
-          Sign in
-        </Link>
+      <p className="auth-split-switch">
+        Already have an account? <Link to="/sign-in">Sign in</Link>
       </p>
     </>
   );

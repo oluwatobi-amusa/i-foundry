@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 
-import { AuthLayout } from "@/components/auth-layout";
+import { AuthSplitLayout } from "@/components/auth-split-layout";
 import { JoinForm } from "@/components/join-form";
 import { useParticipantSession } from "@/hooks/use-participant-session";
 import { seoHead } from "@/seo.config";
@@ -23,16 +23,13 @@ function JoinPage() {
     });
   }, [navigate, participantSession.destination, participantSession.status]);
 
-  if (
-    participantSession.status === "loading" ||
-    participantSession.status === "authenticated"
-  ) {
+  if (participantSession.status === "loading" || participantSession.status === "authenticated") {
     return null;
   }
 
   return (
-    <AuthLayout fullViewport wide backgroundVariant="responsive">
+    <AuthSplitLayout wide>
       <JoinForm />
-    </AuthLayout>
+    </AuthSplitLayout>
   );
 }
