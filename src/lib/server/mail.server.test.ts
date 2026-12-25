@@ -199,7 +199,7 @@ describe("sendRegistrationEmail", () => {
     assert.equal(logs[0]?.error, "A six-digit code is required.");
 
     const logged = JSON.stringify(errors);
-    assert.match(logged, /Redeploy supabase\/functions\/innovator-email/);
+    assert.match(logged, /Deploy supabase\/functions\/mentor-email/);
     assert.doesNotMatch(logged, /chidi@example\.com/);
     assert.doesNotMatch(logged, /IFm!tempPassword99/);
     assert.doesNotMatch(logged, /super-secret-key/);

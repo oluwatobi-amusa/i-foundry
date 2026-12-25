@@ -5,15 +5,22 @@ import { appUrl, formatNaira, registrationFeeNgn, requireServerEnv, serverEnv } 
  * so the app server needs no SMTP settings. It only needs SUPABASE_URL and
  * EMAIL_FUNCTION_SECRET.
  */
-async function functionEndpoint(): Promise<{ url: string; key: string }> {
+async function functionEndpoint(
+  functionName: "innovator-email" | "mentor-email" = "innovator-email",
+): Promise<{ url: string; key: string }> {
   const base = (serverEnv("SUPABASE_URL") ?? requireServerEnv("VITE_SUPABASE_URL")).replace(
     /\/+$/,
     "",
   );
   return {
-    url: `${base}/functions/v1/innovator-email`,
+    url: `${base}/functions/v1/${functionName}`,
     key: requireServerEnv("EMAIL_FUNCTION_SECRET"),
   };
+}
+
+/** Mentor invitations go to the dedicated `mentor-email` function. */
+function functionNameFor(kind: EmailPayload["kind"]): "innovator-email" | "mentor-email" {
+  return kind === "mentor_welcome" ? "mentor-email" : "innovator-email";
 }
 
 export type EmailPayload =
@@ -93,7 +100,7 @@ export async function deliverEmailPayload(
   payload: EmailPayload,
   deps: Pick<EmailDeliveryDeps, "endpoint" | "fetchImpl" | "logger"> = {},
 ): Promise<void> {
-  const getEndpoint = deps.endpoint ?? functionEndpoint;
+  const getEndpoint = deps.endpoint ?? (() => functionEndpoint(functionNameFor(payload.kind)));
   const fetchImpl = deps.fetchImpl ?? fetch;
   const logger = deps.logger ?? console;
   const { url, key } = await getEndpoint();
@@ -136,7 +143,7 @@ export async function deliverEmailPayload(
       providerError: providerError ?? `HTTP ${response.status}`,
       ...(isStaleMentorEndpoint
         ? {
-            hint: "Deployed Supabase edge function `innovator-email` is missing the `mentor_welcome` handler. Redeploy supabase/functions/innovator-email.",
+            hint: "Deployed Supabase edge function `mentor-email` is missing or out of date. Deploy supabase/functions/mentor-email.",
           }
         : {}),
     });

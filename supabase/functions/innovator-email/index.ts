@@ -21,7 +21,7 @@ import {
   renderOtpEmail,
   renderProfileSubmittedEmail,
   renderMentorWelcomeEmail,
-} from "../../../src/lib/emails/templates.ts";
+} from "../_shared/email-templates.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",

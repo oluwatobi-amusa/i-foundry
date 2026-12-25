@@ -1,0 +1,9 @@
+project_id = "duysvqzmxspxhpgxnldu"
+
+# The app server calls these functions with the shared EMAIL_FUNCTION_SECRET
+# (x-foundry-key header), not a Supabase JWT.
+[functions.innovator-email]
+verify_jwt = false
+
+[functions.mentor-email]
+verify_jwt = false
