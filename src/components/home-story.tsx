@@ -128,11 +128,10 @@ export function JourneySection() {
     <section className="story-section journey-section" id="journey">
       <SectionScroller label="From curiosity to capability section">
       <div className="story-container">
-        <SectionLabel>02 / From curiosity to capability</SectionLabel>
-        <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 pt-4 capitalize">
-          How innovators are made.
+        <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 capitalize">
+          One journey, a different version of you.
         </p>
-        <p className="journey-intro text-sm">One journey. A different version of you.</p>
+        <p className="journey-intro text-sm">2 Tiers. 7 Sectors. 14 weeks Real Challenges.</p>
         <div className="journey-layout">
           <div className="journey-sticky">
             <JourneyImage

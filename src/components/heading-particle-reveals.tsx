@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef } from "react";
 import { revealHeadingParticles } from "@/lib/heading-particles";
 
+/** Short settle time that groups scroll and resize events before the reveal starts. */
+const REVEAL_DELAY_MS = 100;
+
 /** Landing-page enhancement; all semantic headings stay in their existing layout. */
 export function HeadingParticleReveals() {
   const anchor = useRef<HTMLSpanElement>(null);
@@ -10,7 +13,8 @@ export function HeadingParticleReveals() {
     if (!root) return;
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (motion.matches) return;
-    const headings = [...root.querySelectorAll<HTMLElement>(":scope > section .section-heading:not(#hero-title)")];
+    // The hero and the closing section show their headings without the effect.
+    const headings = [...root.querySelectorAll<HTMLElement>(":scope > section:not(#your-move) .section-heading:not(#hero-title)")];
     const sections = [...root.querySelectorAll<HTMLElement>(":scope > section")];
     const originals = new Map(headings.map((heading) => [heading, heading.style.opacity]));
     const played = new Set<HTMLElement>();
@@ -69,7 +73,7 @@ export function HeadingParticleReveals() {
     function schedule() {
       settled = false;
       window.clearTimeout(idleTimer);
-      if (!disposed && !stopped) idleTimer = window.setTimeout(revealSettledSection, 1500);
+      if (!disposed && !stopped) idleTimer = window.setTimeout(revealSettledSection, REVEAL_DELAY_MS);
     }
 
     function initialize() {

@@ -54,6 +54,19 @@ export function CustomCursor() {
       frame = requestAnimationFrame(draw);
     }
 
+    // The orange cursor is unreadable on the transformation section's background.
+    function setNavy(navy: boolean) {
+      cursor.current?.classList.toggle("is-navy", navy);
+    }
+
+    // Sections can change under a stationary pointer, without a pointermove. The
+    // incoming section is not hit-testable yet, so rely on the id it announces.
+    function sectionChange(event: Event) {
+      const { id } = (event as CustomEvent<{ id: string }>).detail;
+      const overStage = !!document.elementFromPoint(x, y)?.closest(".foundry-home");
+      setNavy(overStage && id === "transformation");
+    }
+
     function move(event: PointerEvent) {
       if (!pointer.matches || event.pointerType !== "mouse") {
         hide();
@@ -67,6 +80,7 @@ export function CustomCursor() {
       }
       x = event.clientX;
       y = event.clientY;
+      setNavy(!!target?.closest("#transformation"));
       interactive = !!target?.closest("a, button, summary, [role='button']");
       if (!visible) {
         ringX = x;
@@ -89,6 +103,7 @@ export function CustomCursor() {
 
     window.addEventListener("pointermove", move, { passive: true });
     window.addEventListener("pointerout", leave);
+    window.addEventListener("landing-section-activate", sectionChange, true);
     window.addEventListener("blur", hide);
     document.addEventListener("visibilitychange", visibility);
     pointer.addEventListener("change", hide);
@@ -96,6 +111,7 @@ export function CustomCursor() {
       hide();
       window.removeEventListener("pointermove", move);
       window.removeEventListener("pointerout", leave);
+      window.removeEventListener("landing-section-activate", sectionChange, true);
       window.removeEventListener("blur", hide);
       document.removeEventListener("visibilitychange", visibility);
       pointer.removeEventListener("change", hide);

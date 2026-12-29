@@ -81,7 +81,7 @@ export function SiteShell({ children }: { children: ReactNode }) {
       >
         {children}
 
-        {!authPage && (
+        {!authPage && pathname !== "/brochure" && (
           <footer
             className="site-content-footer pattern-footer bg-ink text-paper"
             style={{ "--footer-pattern": `url("${brandPattern}")` } as React.CSSProperties}
@@ -101,26 +101,16 @@ export function SiteShell({ children }: { children: ReactNode }) {
                   <Link to="/join">Register interest</Link>
                 </div>
               </div>
-              {home && (
-                <div>
-                  <p className="eyebrow text-paper/50">Programme format</p>
-                  <p className="mt-4 text-sm">{FOOTER_LOCATIONS}</p>
-                  <p className="mt-8 font-numeric text-xs text-paper/50">{FOOTER_COPYRIGHT}</p>
-                </div>
-              )}
+              <div>
+                <p className="eyebrow text-paper/50">Programme format</p>
+                <p className="mt-4 text-sm">{FOOTER_LOCATIONS}</p>
+                <p className="mt-8 font-numeric text-xs text-paper/50">{FOOTER_COPYRIGHT}</p>
+              </div>
             </div>
           </footer>
         )}
       </main>
-      {!barlessAuthPage && (
-        <BottomBar
-          key={pathname}
-          home={home}
-          contentRef={contentRef}
-          activeIndex={activeIndex}
-          setActiveIndex={setActiveIndex}
-        />
-      )}
+      {home && <BottomBar activeIndex={activeIndex} setActiveIndex={setActiveIndex} />}
     </div>
   );
 }

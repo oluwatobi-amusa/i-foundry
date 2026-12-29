@@ -65,6 +65,13 @@ body,
   stroke-width: 1;
   opacity: 0.35;
 }
+.custom-cursor.is-navy .custom-cursor-dot {
+  fill: #0a1728;
+}
+.custom-cursor.is-navy .custom-cursor-ring,
+.custom-cursor.is-navy .custom-cursor-trail {
+  stroke: #0a1728;
+}
 @media (hover: hover) and (pointer: fine) {
   .has-custom-cursor,
   .has-custom-cursor * {
@@ -773,19 +780,6 @@ img {
 }
 .content-cta .eyebrow {
   color: #fe890d;
-}
-@media print {
-  .brochure-page .content-hero,
-  .brochure-page .programme-card,
-  .brochure-page .content-card {
-    background: white;
-    color: #0a1728;
-    --muted-foreground: #505d69;
-    break-inside: avoid;
-  }
-  .brochure-page .print-hidden {
-    display: none !important;
-  }
 }
 
 .home-shell header .nav-link {
@@ -1829,9 +1823,6 @@ img {
   flex-direction: column;
   min-height: 100%;
 }
-#transformation .story-label {
-  color: var(--identity-ink);
-}
 .foundry-home #transformation .section-heading {
   color: var(--identity-ink);
 }
@@ -1969,7 +1960,6 @@ img {
 .foundry-home > #outcomes > .section-scroll {
   padding-block: 0;
 }
-.foundry-home > #outcomes .tss-head .story-label,
 .foundry-home > #outcomes .tss-head .section-heading {
   color: #f2efe8;
 }
@@ -2310,13 +2300,7 @@ img {
 .final-story {
   position: relative;
   text-align: left;
-  /* Faint blueprint grid. */
   background-color: #0a1728;
-  background-image:
-    linear-gradient(to right, rgb(242 239 232 / 5%) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(242 239 232 / 5%) 1px, transparent 1px);
-  background-size: 28px 28px;
-  background-position: -1px -1px;
 }
 .final-stage {
   display: flex;
@@ -2395,9 +2379,6 @@ img {
   .hero-story {
     grid-template-columns: 1fr;
     gap: 32px;
-  }
-  .hero-copy > .story-label {
-    max-width: 260px;
   }
   .hero-story h1:not(#hero-title) {
     font-size: clamp(42px, 10vw, 56px);
@@ -2767,8 +2748,8 @@ img {
   box-sizing: border-box;
   overflow-x: hidden;
   overflow-y: auto;
-  padding-block: var(--bar-h);
-  scroll-padding-block: var(--bar-h);
+  padding-top: var(--bar-h);
+  scroll-padding-top: var(--bar-h);
   overscroll-behavior-y: contain;
   scrollbar-width: thin;
   scrollbar-color: #526174 #0b1829;
@@ -2933,8 +2914,7 @@ img {
   text-decoration: underline;
   text-underline-offset: 4px;
 }
-.bottom-bar-controls,
-.bottom-site-right {
+.bottom-bar-controls {
   display: flex;
   flex: 0 0 auto;
   align-items: center;
@@ -2981,10 +2961,6 @@ img {
   font-size: 13px;
   cursor: pointer;
 }
-.bottom-bar-site {
-  font-size: 12px;
-  letter-spacing: 0.02em;
-}
 .site-topbar .nav-link,
 .site-topbar .home-mobile-link {
   color: #f2efe8;
@@ -2997,7 +2973,7 @@ img {
   z-index: var(--z-cursor);
 }
 .auth-layout-content {
-  min-height: calc(100dvh - 2 * var(--bar-h));
+  min-height: calc(100dvh - var(--bar-h));
 }
 .auth-screen {
   height: 100dvh;
@@ -3055,8 +3031,7 @@ img {
     font-size: 12px;
     white-space: normal;
   }
-  .bottom-bar-controls,
-  .bottom-site-right {
+  .bottom-bar-controls {
     gap: 4px;
     font-size: 10px;
   }
@@ -3071,9 +3046,6 @@ img {
     min-height: 40px;
     padding-inline: 2px;
     font-size: 10px;
-  }
-  .bottom-bar-site {
-    font-size: 9px;
   }
   .site-content-footer > div {
     padding-inline: 0;

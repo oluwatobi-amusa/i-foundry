@@ -57,7 +57,6 @@ function BecomeAMentorPage() {
       <section className="content-hero">
         <div className="story-container story-section mentor-hero-grid">
           <div className="mentor-hero-copy">
-          <p className="eyebrow text-signal">Mentors &amp; partners</p>
           <h1 className="content-title">
             Make a difference
             <br />
@@ -90,9 +89,7 @@ function BecomeAMentorPage() {
 
       <section className="story-section story-container">
         <SectionHeading
-          index="01"
-          eyebrow="A shared future"
-          title="Empower the next generation of Nigerian pioneers."
+          title="Empower the next generation of African pioneers."
         />
         <p className="mt-8 max-w-3xl text-lg leading-8 text-muted-foreground">
           Innovators Foundry partners with visionary organisations to empower Nigeria’s brightest
@@ -110,8 +107,6 @@ function BecomeAMentorPage() {
       <section className="story-navy">
         <div className="story-container story-section">
           <SectionHeading
-            index="02"
-            eyebrow="What we build together"
             title="What you gain as a mentor or partner."
           />
           <div className="mt-12 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
@@ -128,8 +123,6 @@ function BecomeAMentorPage() {
 
       <section className="story-section story-container">
         <SectionHeading
-          index="03"
-          eyebrow="Ways to partner"
           title="Bring real challenges into the Foundry."
         />
         <div className="mt-12 grid gap-6 lg:grid-cols-2">
@@ -178,8 +171,6 @@ function BecomeAMentorPage() {
       <section className="story-navy">
         <div className="story-container story-section">
           <SectionHeading
-            index="04"
-            eyebrow="Build what comes next"
             title="Empower Nigerian pioneers and shape a vibrant innovation ecosystem."
           />
           <p className="mt-7 max-w-3xl leading-7 text-paper/70">

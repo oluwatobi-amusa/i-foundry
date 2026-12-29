@@ -43,7 +43,7 @@ function MentorRegistrationPage() {
     } catch (cause) { setError(cause instanceof Error ? cause.message : "We couldn't resend your invitation. Please try again."); }
     finally { setResending(false); }
   }
-  return <AuthLayout><div className="mb-7"><SectionLabel>Guild of Mentors</SectionLabel><h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.035em]">Share what you know. Shape what comes next.</h1><p className="mt-3 text-sm leading-6 text-muted-foreground">Register your details and we’ll email you a secure invitation to your mentor account.</p></div>
+  return <AuthLayout><div className="mb-7"><h1 className="mt-2 font-display text-3xl font-bold tracking-[-0.035em]">Share what you know. Shape what comes next.</h1><p className="mt-3 text-sm leading-6 text-muted-foreground">Register your details and we’ll email you a secure invitation to your mentor account.</p></div>
     <form onSubmit={submit} className="grid gap-5">
       <div><Label htmlFor="fullName">Full name</Label><Input id="fullName" name="fullName" autoComplete="name" required maxLength={160} className="h-12" /></div>
       <div><Label htmlFor="email">Email address</Label><Input id="email" name="email" type="email" autoComplete="email" required className="h-12" /></div>

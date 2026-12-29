@@ -109,7 +109,7 @@ Core Goals (OUR "Why")
 
 This project was built with [Lovable](https://lovable.dev).
 
-**Live app**: https://innovator-foundry.lovable.app
+**Live app**: https://innovatorsfoundry.world
 
 ## Build with Lovable
 

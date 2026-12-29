@@ -8,6 +8,7 @@ import { SectionScroller } from "@/components/section-scroller";
 import { BuildAccordion } from "@/components/build-accordion";
 import { IdentityShowcase } from "@/components/identity-showcase";
 import { FinalOutline } from "@/components/final-outline";
+import { HeroTexture } from "@/components/hero-texture";
 import restlessMinds from "@/assets/restless_minds.svg";
 import artificialIntelligence from "@/assets/artificial intelligence.jpg";
 import fmcg from "@/assets/FMCG.jpg";
@@ -35,7 +36,6 @@ import {
   ImagePlaceholder,
   JoinButton,
   JourneySection,
-  SectionLabel,
 } from "@/components/home-story";
 import { seoHead } from "@/seo.config";
 
@@ -90,19 +90,24 @@ function HomePage() {
         <SectionScroller label="Home hero section">
           <div className="story-container hero-content">
             <div className="hero-copy">
-              <SectionLabel>For the next generation of African builders</SectionLabel>
               <p
                 id="hero-title"
-                className="section-heading text-[45px] md:text-[35px] leading-[1.2] font-bold capitalize pt-4"
+                className="section-heading text-[45px] md:text-[35px] leading-[1.2] font-bold capitalize"
               >
                 Build what comes <span>next.</span>
               </p>
               <p className="text-sm">
-                An immersive programme for ambitious young Africans ready to turn curiosity into
+                A 14-week immersive incubation programme for ambitious young Africans (Ages 13-23). <br />Get ready to turn curiosity into
                 skills, ideas into products, and potential into proof.
               </p>
               <div className="story-actions">
                 <JoinButton />
+                <Button
+                  asChild
+                  className="[--btn-bg:rgb(10_23_40/40%)] [--btn-border:#f2efe8] [--btn-fg:#f2efe8]"
+                >
+                  <Link to="/programme">Explore the programme</Link>
+                </Button>
               </div>
             </div>
           </div>
@@ -118,17 +123,17 @@ function HomePage() {
               alt="A young explorer in an astronaut helmet surrounded by glowing lights"
             />
             <div>
-              <SectionLabel>01 / Not another classroom.</SectionLabel>
               <p
                 id="mindset-title"
-                className="section-heading text-[30px] md:text-[40px] font-medium leading-12 pt-4 capitalize"
+                className="section-heading text-[30px] md:text-[40px] font-medium leading-12 capitalize"
               >
                 You were not built to <br /> <span>sit still.</span>
               </p>
               <p className="text-sm">
                 {" "}
-                You have ideas. Questions. Things you want to change. Innovators Foundry gives you
-                the environment, skills and people to start building.
+                You have big dreams. Ambitions. Potentials. You can almost picture the person you want to become. But do you have the skills, experience, connections and actual game plan to get there?
+<br /> <br />
+ Ambition is a great starting point. It takes more to turn it into reality.
               </p>
             </div>
           </div>
@@ -140,8 +145,7 @@ function HomePage() {
           <div className="story-container">
             <div className="future-header">
               <div className="future-intro">
-                <SectionLabel>03 / Follow your curiosity</SectionLabel>
-                <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 pt-4 capitalize">
+                <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 capitalize">
                   Explore what’s shaping the future.
                 </p>
                 <p className="text-sm">
@@ -167,8 +171,7 @@ function HomePage() {
         <SectionScroller label="From idea to reality section">
           <div className="build-layout">
             <div className="build-copy">
-              <SectionLabel>04 / From idea → reality</SectionLabel>
-              <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 pt-4 capitalize">
+              <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 capitalize">
                 Don’t just learn it. <br />
                 <span>Build it.</span>
               </p>
@@ -202,8 +205,7 @@ function HomePage() {
             identities={identities}
             header={
               <>
-                <SectionLabel>05 / More than a new skill</SectionLabel>
-                <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 pt-4 capitalize">
+                <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 capitalize">
                   Watch who you become.
                 </p>
               </>
@@ -224,8 +226,7 @@ function HomePage() {
             }))}
             header={
               <div>
-                <SectionLabel>06 / Potential, with proof</SectionLabel>
-                <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 pt-4 capitalize">
+                <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 capitalize">
                   Leave with more than knowledge.
                 </p>
               </div>
@@ -239,8 +240,7 @@ function HomePage() {
             <ExposureVideo />
             <div className="exposure-header">
               <div className="grid gap-2">
-                <SectionLabel>07 / Real people. Real problems.</SectionLabel>
-                <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 pt-4 capitalize">
+                <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 capitalize">
                   The world becomes your classroom.
                 </p>
                 <p className="text-sm">
@@ -257,11 +257,10 @@ function HomePage() {
         <SectionScroller label="Programme format section">
           <div className="format-split">
             <div className="format-copy">
-              <SectionLabel>08 / Make room for your ambition</SectionLabel>
-              <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 pt-4 capitalize">
+              <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 capitalize">
                 Built to fit ambitious lives.
               </p>
-              <p className="text-sm">Weekend-intensive format (Ages 13–23).</p>
+              <p className="text-sm">Eligibility: Ages 13–23.</p>
               <Button asChild className="mt-6">
                 <Link to="/programme">Explore the programme</Link>
               </Button>
@@ -296,8 +295,7 @@ function HomePage() {
         <SectionScroller label="Frequently asked questions">
           <div className="story-container faq-grid">
             <div>
-              <SectionLabel>A little clarity</SectionLabel>
-              <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 pt-4 capitalize">
+              <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 capitalize">
                 Before you take the next step.
               </p>
             </div>
@@ -333,11 +331,11 @@ function HomePage() {
         </SectionScroller>
       </section>
       <section className="story-navy final-story" id="your-move">
+        <HeroTexture />
         <SectionScroller label="Your move section">
           <div className="story-container final-stage">
             <div>
-              <SectionLabel>Your move.</SectionLabel>
-              <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 pt-4 capitalize">
+              <p className="section-heading text-[30px] md:text-[40px] font-medium leading-12 capitalize">
                 Ready to build
                 <span className="sr-only"> what comes next?</span>
                 {/* Dashed orange outline between dotted guide lines (top of tallest letter + bottom of lowest). */}

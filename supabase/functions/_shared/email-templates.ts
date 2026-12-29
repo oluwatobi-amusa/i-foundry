@@ -13,7 +13,7 @@ const BRAND = {
   paper: "#F2EFE8",
   muted: "#B7BEC7",
   border: "#2C3B4E",
-  site: "https://innovator-foundry.lovable.app",
+  site: "https://innovatorsfoundry.world",
 };
 
 /** Body copy uses Manrope. */
